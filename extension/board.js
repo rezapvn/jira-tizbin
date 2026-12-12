@@ -165,7 +165,18 @@
       const count = document.createElement("strong");
       count.textContent = String(member.issueKeys.size);
       count.setAttribute("aria-label", `${member.issueKeys.size} In Progress`);
-      button.append(avatar, name, count);
+      button.append(avatar, name);
+      if (!member.issueKeys.size) {
+        button.title = "No In Progress tasks assigned on this board";
+        const warning = document.createElement("span");
+        warning.className = "jira-flow-team-warning";
+        const icon = document.createElement("span");
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = "⚠️";
+        warning.append(icon, document.createTextNode(" No active tasks"));
+        button.append(warning);
+      }
+      button.append(count);
       row.append(button);
       list.append(row);
     }

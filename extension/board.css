@@ -547,8 +547,31 @@
 }
 
 #jira-flow-team-row .jira-flow-team-idle > button {
-  color: #ae2e24;
-  background: #ffeceb;
+  color: #991b1b;
+  background: #ffe1de;
+  border-color: #dc2626;
+  animation: jira-flow-team-alert 10s infinite;
+}
+
+#jira-flow-team-row .jira-flow-team-warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #b91c1c;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+@keyframes jira-flow-team-alert {
+  0%, 8%, 100% { filter: brightness(1); }
+  4% { filter: brightness(1.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #jira-flow-team-row .jira-flow-team-idle > button { animation: none; }
 }
 
 .jira-flow-team-avatar {
@@ -765,4 +788,11 @@
 .tizbin-dark .aui-flag .aui-message :is(a, button):focus-visible {
   outline: 2px solid #b8b8bc;
   outline-offset: 2px;
+}
+
+
+.tizbin-dark #jira-flow-team-row .jira-flow-team-idle > button {
+  background: #572029 !important;
+  border-color: #ef6464;
+  color: #fecaca;
 }
