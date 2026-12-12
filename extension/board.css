@@ -864,3 +864,13 @@ body:has(#tizbin-schedule) #jira-flow-controls { max-width: calc(100vw - 488px);
   body:has(#tizbin-schedule) #jira-flow-controls { bottom: 160px; max-width: calc(100vw - 32px); }
   body:has(#tizbin-schedule) #jira-flow-unchecked-risks { bottom: 202px; }
 }
+
+
+.tizbin-dark .ghx-issue > .jira-flow-comment-prompt:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: #3a3a3d;
+}
+
+.tizbin-dark .ghx-issue > .jira-flow-comment-prompt:focus-visible {
+  outline: 2px solid #b8b8bc;
+  outline-offset: 2px;
+}
