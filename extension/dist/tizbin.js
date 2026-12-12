@@ -1,4 +1,4 @@
-/* Tizbin 0.2.5, build 6 */
+/* Tizbin 0.2.6, build 7 */
 (() => {
 if (document.documentElement.dataset.tizbinBuild) return;
 const style = document.createElement("style");
@@ -251,6 +251,7 @@ document.documentElement.append(style);
     const propertyRoot = "/rest/agile/1.0/board/471/properties";
     const url = `${propertyRoot}/${propertyKey}`;
     const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const scheduleDate = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tehran", weekday: "long" });
     const defaults = { version: 1, front: { freeze: "tuesday", release: "sunday" }, core: { freeze: "saturday", release: "monday" } };
     const form = document.createElement("form");
     form.id = "tizbin-schedule";
@@ -322,7 +323,7 @@ document.documentElement.append(style);
       hasError = error;
       status.classList.toggle("tizbin-schedule-error", error);
       status.hidden = !editing && !error;
-      view.title = `${message} · Freeze first, Release second`;
+      view.title = `${message} · Freeze first, Release second. Counts include today, exclude the target, and skip Thursdays and Fridays.`;
     }
     function updateControls() {
       if (destroyed) return;
@@ -340,8 +341,24 @@ document.documentElement.append(style);
       if (value) inputs.get("front.freeze").focus?.(); else edit.focus?.();
     }
     function renderSummary(value) {
-      const short = day => weekdays.find(label => label.toLowerCase() === day).slice(0, 3);
-      summary.textContent = `Front: ${short(value.front.freeze)}, ${short(value.front.release)} - Core: ${short(value.core.freeze)}, ${short(value.core.release)}`;
+      const today = weekdays.indexOf(scheduleDate.format(Date.now()));
+      const short = day => {
+        const target = weekdays.findIndex(label => label.toLowerCase() === day);
+        const distance = (target - today + 7) % 7;
+        let remaining;
+        if (distance === 0) remaining = "Today!";
+        else if (distance === 1) remaining = "Tomorrow!";
+        else {
+          remaining = 0;
+          for (let offset = 0; offset < distance; offset++) {
+            const weekday = (today + offset) % 7;
+            if (weekday !== 4 && weekday !== 5) remaining++;
+          }
+        }
+        return `${weekdays[target].slice(0, 3)}(${remaining})`;
+      };
+      const text = `Front: ${short(value.front.freeze)}, ${short(value.front.release)} - Core: ${short(value.core.freeze)}, ${short(value.core.release)}`;
+      if (summary.textContent !== text) summary.textContent = text;
     }
     function apply(record) {
       base = record.value; exists = record.exists; loaded = true; dirty = false;
@@ -420,7 +437,11 @@ document.documentElement.append(style);
     renderSummary(defaults);
     updateControls();
     return {
-      tick() { if (!dirty && !busy && Date.now() >= nextRead) void load(); },
+      tick() {
+        if (destroyed) return;
+        renderSummary(base ?? defaults);
+        if (!dirty && !busy && Date.now() >= nextRead) void load();
+      },
       remove() { destroyed = true; controller?.abort(); form.remove(); }
     };
   }
@@ -1315,5 +1336,5 @@ document.documentElement.append(style);
   refresh();
 })();
 
-document.documentElement.dataset.tizbinBuild = "6";
+document.documentElement.dataset.tizbinBuild = "7";
 })();
