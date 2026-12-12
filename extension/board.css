@@ -724,3 +724,45 @@
 .tizbin-dark .ghx-zone-row.ghx-target-hover .ghx-zone-cell h2 {
   color: #f2f2f2 !important;
 }
+
+
+/* AUI flags are Jira's transient status-change and notification toasts. */
+.tizbin-dark .aui-flag .aui-message {
+  --aui-message-icolor: #b8b8bc;
+  --aui-focus: #b8b8bc;
+  background: #242424 !important;
+  color: #f2f2f2 !important;
+  border: 1px solid #3e3e42 !important;
+  box-shadow: 0 8px 24px #0006 !important;
+}
+
+.tizbin-dark .aui-flag :is(.aui-message-success, .aui-message-confirmation) {
+  --aui-message-icolor: #86efac;
+}
+
+.tizbin-dark .aui-flag .aui-message-warning {
+  --aui-message-icolor: #fcd34d;
+}
+
+.tizbin-dark .aui-flag .aui-message-error {
+  --aui-message-icolor: #fca5a5;
+}
+
+.tizbin-dark .aui-flag .aui-message-change {
+  --aui-message-icolor: #b8b8bc;
+}
+
+.tizbin-dark .aui-flag .aui-message a,
+.tizbin-dark .aui-flag .aui-close-button {
+  color: #b8b8bc !important;
+}
+
+.tizbin-dark .aui-flag .aui-message a:hover,
+.tizbin-dark .aui-flag .aui-close-button:hover {
+  color: #f2f2f2 !important;
+}
+
+.tizbin-dark .aui-flag .aui-message :is(a, button):focus-visible {
+  outline: 2px solid #b8b8bc;
+  outline-offset: 2px;
+}
