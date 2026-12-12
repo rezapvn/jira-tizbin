@@ -46,6 +46,7 @@
   const darkSettingKey = "tizbin:dark-mode";
   let darkMode = false;
   try { darkMode = localStorage.getItem(darkSettingKey) === "true"; } catch {}
+  let schedulePanel;
   let teamRow;
   let teamRequest;
   let teamRefreshAt = 0;
@@ -238,9 +239,198 @@
     }
   }
 
+  function createSchedulePanel() {
+    const propertyKey = "tizbin.schedule.v1";
+    const propertyRoot = "/rest/agile/1.0/board/471/properties";
+    const url = `${propertyRoot}/${propertyKey}`;
+    const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const defaults = { version: 1, front: { freeze: "tuesday", release: "sunday" }, core: { freeze: "saturday", release: "monday" } };
+    const form = document.createElement("form");
+    form.id = "tizbin-schedule";
+    form.setAttribute("aria-label", "Shared weekly freeze and release schedule");
+    const view = document.createElement("div"); view.className = "tizbin-schedule-view";
+    const summary = document.createElement("span");
+    const edit = document.createElement("button"); edit.type = "button"; edit.textContent = "Edit ✏️";
+    view.append(summary, edit);
+    const editor = document.createElement("div"); editor.className = "tizbin-schedule-editor"; editor.hidden = true;
+    form.append(view, editor);
+    const inputs = new Map();
+    let loaded = false, exists = false, dirty = false, busy = false, destroyed = false;
+    let editing = false, hasError = false;
+    let base, nextRead = 0, controller;
+    const normalized = value => {
+      if (value?.version !== 1) throw new Error("Shared schedule format is not supported.");
+      const result = { version: 1 };
+      for (const team of ["front", "core"]) {
+        result[team] = {};
+        for (const event of ["freeze", "release"]) {
+          const day = value[team]?.[event];
+          if (!weekdays.some(label => label.toLowerCase() === day)) throw new Error("Shared schedule contains an invalid weekday.");
+          result[team][event] = day;
+        }
+      }
+      return result;
+    };
+    const fingerprint = value => JSON.stringify(normalized(value));
+    const currentValues = () => normalized({ version: 1,
+      front: { freeze: inputs.get("front.freeze").value, release: inputs.get("front.release").value },
+      core: { freeze: inputs.get("core.freeze").value, release: inputs.get("core.release").value }
+    });
+    for (const team of ["front", "core"]) {
+      const row = document.createElement("div");
+      row.className = "tizbin-schedule-row";
+      const name = document.createElement("strong");
+      name.textContent = team === "front" ? "Front" : "Core";
+      row.append(name);
+      for (const event of ["freeze", "release"]) {
+        const label = document.createElement("label");
+        label.append(document.createTextNode(event === "freeze" ? "Freeze:" : "Release:"));
+        const select = document.createElement("select");
+        select.setAttribute("aria-label", `${name.textContent} ${event} weekday`);
+        for (const day of weekdays) {
+          const option = document.createElement("option");
+          option.value = day.toLowerCase(); option.textContent = `${day}s`; select.append(option);
+        }
+        select.value = defaults[team][event];
+        select.addEventListener("change", () => {
+          dirty = !base || fingerprint(currentValues()) !== fingerprint(base);
+          report(dirty ? "Unsaved changes" : exists ? "Shared schedule" : "Defaults — not saved");
+          updateControls();
+        });
+        inputs.set(`${team}.${event}`, select);
+        label.append(select); row.append(label);
+      }
+      editor.append(row);
+    }
+    const footer = document.createElement("div"); footer.className = "tizbin-schedule-footer";
+    const status = document.createElement("span"); status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite");
+    const save = document.createElement("button"); save.type = "submit"; save.textContent = "Save";
+    const reload = document.createElement("button"); reload.type = "button"; reload.textContent = "Reload";
+    const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel";
+    footer.append(cancel, reload, save); editor.append(footer); form.append(status);
+    document.body.append(form);
+    function report(message, error = false) {
+      if (destroyed) return;
+      if (status.textContent !== message) status.textContent = message;
+      hasError = error;
+      status.classList.toggle("tizbin-schedule-error", error);
+      status.hidden = !editing && !error;
+      view.title = `${message} · Freeze first, Release second`;
+    }
+    function updateControls() {
+      if (destroyed) return;
+      for (const input of inputs.values()) input.disabled = busy || !loaded;
+      save.disabled = busy || !loaded || (!dirty && exists);
+      reload.disabled = busy;
+      edit.disabled = busy;
+      cancel.disabled = busy;
+    }
+    function setEditing(value) {
+      editing = value;
+      editor.hidden = !value; view.hidden = value;
+      form.classList.toggle("tizbin-schedule-editing", value);
+      status.hidden = !value && !hasError;
+      if (value) inputs.get("front.freeze").focus?.(); else edit.focus?.();
+    }
+    function renderSummary(value) {
+      const short = day => weekdays.find(label => label.toLowerCase() === day).slice(0, 3);
+      summary.textContent = `Front: ${short(value.front.freeze)}, ${short(value.front.release)} - Core: ${short(value.core.freeze)}, ${short(value.core.release)}`;
+    }
+    function apply(record) {
+      base = record.value; exists = record.exists; loaded = true; dirty = false;
+      renderSummary(base);
+      for (const [key, input] of inputs) {
+        const [team, event] = key.split("."); input.value = base[team][event];
+      }
+    }
+    function accessError(response, writing = false) {
+      if (response.status === 401) return new Error("Sign in to Jira to use the shared schedule.");
+      if (response.status === 403) return new Error(writing ? "Jira denied Save. Board modification permission is required." : "Jira denied access to the shared schedule.");
+      return new Error(`Jira could not ${writing ? "save" : "load"} the schedule (HTTP ${response.status}).`);
+    }
+    async function read() {
+      const options = { cache: "no-store", credentials: "same-origin", redirect: "error", headers: { Accept: "application/json" }, signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10_000)]) };
+      const response = await fetch(url, options);
+      if (response.status === 404) {
+        // A missing board and a missing property both return 404. Verify board access first.
+        const keys = await fetch(propertyRoot, options);
+        if (!keys.ok) throw accessError(keys);
+        const body = await keys.json();
+        if (!Array.isArray(body.keys) || body.keys.some(item => item.key === propertyKey)) throw new Error("Shared schedule is unavailable. Try Reload.");
+        return { exists: false, value: normalized(defaults) };
+      }
+      if (!response.ok) throw accessError(response);
+      return { exists: true, value: normalized((await response.json()).value) };
+    }
+    async function load() {
+      if (busy || destroyed) return;
+      busy = true; controller = new AbortController(); updateControls();
+      if (!loaded) report("Loading shared schedule…");
+      try {
+        const record = await read();
+        if (destroyed) return;
+        apply(record); report(exists ? "Shared schedule" : "Defaults — not saved");
+      } catch (error) {
+        report(`${error.message} Try Reload.`, true);
+      } finally {
+        busy = false; nextRead = Date.now() + 30_000; updateControls();
+      }
+    }
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (busy || destroyed || !editing || !loaded || (!dirty && exists)) return;
+      const draft = currentValues();
+      busy = true; controller = new AbortController(); updateControls(); report("Saving…");
+      try {
+        const remote = await read();
+        if (destroyed) return;
+        if (remote.exists !== exists || fingerprint(remote.value) !== fingerprint(base)) throw new Error("A teammate changed the schedule. Reload shared values before saving.");
+        const response = await fetch(url, {
+          method: "PUT", credentials: "same-origin", redirect: "error",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(draft), signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10_000)])
+        });
+        if (!response.ok) throw accessError(response, true);
+        if (destroyed) return;
+        apply({ exists: true, value: draft }); report("Saved to Jira"); setEditing(false);
+      } catch (error) {
+        report(error.message, true);
+      } finally {
+        busy = false; nextRead = Date.now() + 30_000; updateControls();
+      }
+    });
+    reload.addEventListener("click", () => { void load(); });
+    edit.addEventListener("click", () => { if (!busy) setEditing(true); });
+    cancel.addEventListener("click", () => {
+      if (busy) return;
+      for (const [key, input] of inputs) {
+        const [team, event] = key.split("."); input.value = (base ?? defaults)[team][event];
+      }
+      dirty = false;
+      if (loaded) report(exists ? "Shared schedule" : "Defaults — not saved");
+      setEditing(false); updateControls();
+    });
+    renderSummary(defaults);
+    updateControls();
+    return {
+      tick() { if (!dirty && !busy && Date.now() >= nextRead) void load(); },
+      remove() { destroyed = true; controller?.abort(); form.remove(); }
+    };
+  }
+
+  function showSchedulePanel(active) {
+    if (!active) {
+      schedulePanel?.remove(); schedulePanel = undefined;
+      return;
+    }
+    schedulePanel ??= createSchedulePanel();
+    schedulePanel.tick();
+  }
+
   function showBoardControls(onBoard, active) {
     if (!onBoard) {
       showTeamControl(false);
+      showSchedulePanel(false);
       boardControls?.remove();
       boardControls = toggle = release = createTask = darkToggle = undefined;
       document.documentElement.classList.remove("tizbin-dark");
@@ -296,6 +486,7 @@
       if (createTask.disabled !== disabled) createTask.disabled = disabled;
     }
     showTeamControl(active);
+    showSchedulePanel(active);
     if (active) {
       if (!darkToggle?.isConnected) {
         darkToggle = document.createElement("button");

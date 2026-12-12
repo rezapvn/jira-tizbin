@@ -796,3 +796,71 @@
   border-color: #ef6464;
   color: #fecaca;
 }
+
+
+#tizbin-schedule {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 900;
+  width: max-content;
+  max-width: min(440px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #b6c2cf;
+  border-radius: 12px;
+  background: #fff;
+  color: #172b4d;
+  box-shadow: 0 4px 16px #091e4226;
+  font: 12px/1.4 system-ui, sans-serif;
+  direction: ltr;
+}
+
+#tizbin-schedule.tizbin-schedule-editing { width: 440px; }
+#tizbin-schedule [hidden] { display: none !important; }
+#tizbin-schedule .tizbin-schedule-view { display: flex; align-items: center; gap: 10px; }
+#tizbin-schedule .tizbin-schedule-view > span { font-weight: 600; }
+
+#tizbin-schedule .tizbin-schedule-row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+#tizbin-schedule label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  min-width: 0;
+  font: inherit;
+}
+
+#tizbin-schedule :is(select, button) {
+  border: 1px solid #b6c2cf;
+  border-radius: 6px;
+  background: #f7f8f9;
+  color: #172b4d;
+  padding: 3px 5px;
+  font: inherit;
+}
+
+#tizbin-schedule select { min-width: 0; width: 100%; }
+#tizbin-schedule button { cursor: pointer; }
+#tizbin-schedule :disabled { opacity: .6; cursor: default; }
+#tizbin-schedule :is(select, button):focus-visible { outline: 2px solid #0c66e4; outline-offset: 2px; }
+#tizbin-schedule .tizbin-schedule-footer { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
+#tizbin-schedule [role="status"] { display: block; margin-top: 6px; font-size: 11px; }
+#tizbin-schedule .tizbin-schedule-error { color: #ae2e24; }
+body:has(#tizbin-schedule) #jira-flow-controls { max-width: calc(100vw - 488px); }
+
+.tizbin-dark #tizbin-schedule { background: #242424; color: #f2f2f2; border-color: #3e3e42; }
+.tizbin-dark #tizbin-schedule :is(select, button) { background: #2d2d30; color: #f2f2f2; border-color: #68686e; }
+.tizbin-dark #tizbin-schedule .tizbin-schedule-error { color: #fca5a5; }
+
+@media (max-width: 1100px) {
+  body:has(#tizbin-schedule) #jira-flow-controls { bottom: 160px; max-width: calc(100vw - 32px); }
+  body:has(#tizbin-schedule) #jira-flow-unchecked-risks { bottom: 202px; }
+}
