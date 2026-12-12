@@ -8,10 +8,10 @@
     "128": "icons/lightning-128.png"
   },
   "action": {
-    "default_title": "Tizbin \u26a1\ufe0f",
+    "default_title": "Tizbin ⚡️",
     "default_popup": "popup.html"
   },
-  "version": "0.2.0",
+  "version": "0.2.7",
   "content_scripts": [
     {
       "matches": [

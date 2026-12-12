@@ -35,13 +35,19 @@ self.createTizbinUpdater = (root, { popup = false, runningBuild = 0, warning = "
       if (!event.isTrusted || busy) return;
       busy = true;
       section.querySelectorAll("button").forEach(b => { b.disabled = true; });
-      try { render(await send(type, extra)); }
+      try {
+        const response = await send(type, extra);
+        render(type === "reload" ? await send("info") : response);
+      }
       catch (error) { text("p", error.message, "error"); }
       finally { busy = false; section.querySelectorAll("button").forEach(b => { b.disabled = false; }); }
     });
     parent.append(button);
   }
   function render(info) {
+    if (!Number.isSafeInteger(info?.active?.build) || typeof info.active.version !== "string") {
+      throw new Error("Couldn’t read Tizbin’s version. Reload the extension and try again.");
+    }
     const needsReload = runningBuild > 0 && info.active.build > runningBuild && !warning;
     const offer = info.pending && (popup || info.dismissedBuild !== info.pending.build);
     section.hidden = !popup && !offer && !needsReload && !warning;

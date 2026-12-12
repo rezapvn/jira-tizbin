@@ -1,5 +1,5 @@
 self.TIZBIN_CONFIG = {
-  "shellVersion": 1,
+  "shellVersion": 2,
   "releaseUrl": "https://raw.githubusercontent.com/rezapvn/jira-tizbin/main/",
   "publicKeyJwk": {
     "kty": "EC",
