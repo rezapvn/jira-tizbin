@@ -1,6 +1,6 @@
 # Tizbin ⚡️
 
-Tizbin helps the team focus on its Jira board: delayed reviews, QA and Pend, story deadlines, risks, and work in progress.
+Tizbin helps the team focus on its Jira board: delayed reviews, QA and Pend, story deadlines, freeze confirmations, and work in progress.
 
 ## Install
 

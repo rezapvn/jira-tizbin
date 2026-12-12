@@ -19,16 +19,11 @@
     timeZone: "Asia/Tehran", year: "numeric", month: "numeric", day: "numeric"
   });
   const snoozePrefix = "jira-flow:board-471:comment-snooze:";
-  const riskDays = [1, 3, 5, 7];
   const excludedTeammates = new Set(["mohammad.zamani", "amir hossein abdollahi"]);
-  const riskRetryPrefix = "jira-flow:board-471:risk-comment-posted:";
-  const riskPromptSelector = ".jira-flow-risk-prompt";
-  const preFreezeStatuses = new Set([
-    "select for development", "selected for development", "in progress",
-    "code review", "qa", "qc", "pend", "ready to freeze", "ready to freez"
-  ]);
-  const riskResponses = new Map();
-  const postedRiskComments = new Set();
+  const freezeRetryPrefix = "jira-flow:board-471:freeze-comment-posted:";
+  const freezePromptSelector = ".jira-flow-freeze-prompt";
+  const freezeResponses = new Map();
+  const postedFreezeComments = new Set();
   const stages = new Map([["code review", "Code Review"], ["qa", "QA"], ["pend", "Pend"]]);
   const requests = new Map();
   const fittedTitles = new WeakMap();
@@ -38,7 +33,6 @@
   let activeRequests = 0;
   let enabled = savedSetting();
   let boardControls;
-  let riskLeaveNotice;
   let toggle;
   let release;
   let createTask;
@@ -569,7 +563,7 @@
 
   async function loadIssue(key, hasCard, signal) {
     const encodedKey = encodeURIComponent(key);
-    const storyFields = `${targetEndField},issuetype,subtasks,assignee`;
+    const storyFields = `${targetEndField},issuetype,assignee`;
     const query = hasCard ? `fields=created,status,${storyFields}&expand=changelog` : `fields=${storyFields}`;
     const response = await fetch(`/rest/api/2/issue/${encodedKey}?${query}`, {
       headers: { Accept: "application/json" },
@@ -577,16 +571,11 @@
     });
     if (!response.ok) return null;
     const issue = await response.json();
-    const subtasks = issue.fields?.subtasks;
     return {
       visits: hasCard ? stageVisits(issue) : null,
       targetEnd: issue.fields?.[targetEndField] ?? null,
       issueType: issue.fields?.issuetype?.name,
-      assignee: issue.fields?.assignee ?? null,
-      canFreeze: Array.isArray(subtasks) && subtasks.length > 0 && subtasks.every(subtask => {
-        const status = statusName(subtask.fields?.status?.name);
-        return Boolean(status) && !preFreezeStatuses.has(status);
-      })
+      assignee: issue.fields?.assignee ?? null
     };
   }
 
@@ -663,7 +652,7 @@
   function positionCommentForms() {
     for (const form of document.querySelectorAll(".jira-flow-comment-form:popover-open")) {
       const owner = form.parentElement;
-      const anchor = form.classList.contains("jira-flow-risk-draft")
+      const anchor = form.classList.contains("jira-flow-freeze-draft")
         ? owner?.querySelector(".jira-flow-countdown") ?? owner?.querySelector(".ghx-heading")
         : owner?.querySelector(`:scope > .${promptClass}`);
       if (!anchor) continue;
@@ -681,10 +670,10 @@
     }
   }
 
-  function openCommentForm(owner, button, key, risk) {
-    let commentPosted = Boolean(risk && riskCommentPosted(risk));
+  function openCommentForm(owner, button, key, freeze) {
+    let commentPosted = Boolean(freeze && freezeCommentPosted(freeze));
     const form = document.createElement("form");
-    form.className = risk ? "jira-flow-comment-form jira-flow-risk-draft" : "jira-flow-comment-form";
+    form.className = freeze ? "jira-flow-comment-form jira-flow-freeze-draft" : "jira-flow-comment-form";
     form.setAttribute("popover", "manual");
     form.setAttribute("aria-label", `Comment on ${key}`);
     const input = document.createElement("textarea");
@@ -692,7 +681,7 @@
     input.readOnly = commentPosted;
     input.rows = 3;
     input.placeholder = commentPosted ? "Comment posted. Save the shared response." :
-      risk ? "Describe the risk and mention the PM…" : button.dataset.question;
+      freeze ? "Why isn’t it frozen? Comment the reason…" : button.dataset.question;
     input.setAttribute("aria-label", "Jira comment");
     const controls = document.createElement("div");
     controls.className = "jira-flow-comment-controls";
@@ -701,7 +690,7 @@
     submit.textContent = commentPosted ? "Save response" : "Post comment";
     controls.append(submit);
     let days;
-    if (risk) {
+    if (freeze) {
       const cancel = document.createElement("button");
       cancel.type = "button";
       cancel.textContent = "Cancel";
@@ -759,9 +748,11 @@
       status.textContent = commentPosted ? "Saving response…" : "Posting…";
       try {
         if (!commentPosted) {
-          if (risk && await getRiskResponse(risk)) {
+          if (freeze && await getFreezeResponse(freeze) === "yes") {
             form.remove();
-            risk.refreshAt = 0;
+            freeze.answer = "yes";
+            freeze.version++;
+            freeze.refreshAt = Date.now() + 30_000;
             scheduleRefresh();
             return;
           }
@@ -773,14 +764,14 @@
             signal: AbortSignal.timeout(15_000)
           });
           if (response.status !== 201) throw new Error("Comment was not confirmed");
-          if (risk) {
+          if (freeze) {
             commentPosted = true;
-            setRiskCommentPosted(risk, true);
+            setFreezeCommentPosted(freeze, true);
           }
         }
-        if (risk) {
-          await saveRiskResponse(risk, "notified");
-          setRiskCommentPosted(risk, false);
+        if (freeze) {
+          await saveFreezeResponse(freeze, "no");
+          setFreezeCommentPosted(freeze, false);
         }
         if (days) saveSnooze(key, duration);
         form.remove();
@@ -848,7 +839,7 @@
     const target = /^\d{4}-\d{2}-\d{2}$/.test(issue?.targetEnd ?? "") ? Date.parse(issue.targetEnd) : NaN;
     if (!Number.isFinite(target)) return [2, 0];
     const overdue = daysRemaining(target, now) < 0;
-    if (overdue && statusName(issue?.issueType) === "story" && issue.canFreeze) return [3, target];
+    if (overdue && confirmedFreeze(header.dataset.issueKey, issue.targetEnd)) return [3, target];
     return [overdue ? 0 : 1, target];
   }
 
@@ -878,26 +869,26 @@
     }
   }
 
-  function riskCommentPosted(risk) {
+  function freezeCommentPosted(freeze) {
     try {
-      return postedRiskComments.has(risk.url) || localStorage.getItem(riskRetryPrefix + risk.url) === "true";
+      return postedFreezeComments.has(freeze.url) || localStorage.getItem(freezeRetryPrefix + freeze.url) === "true";
     } catch {
-      return postedRiskComments.has(risk.url);
+      return postedFreezeComments.has(freeze.url);
     }
   }
 
-  function setRiskCommentPosted(risk, posted) {
-    if (posted) postedRiskComments.add(risk.url);
-    else postedRiskComments.delete(risk.url);
+  function setFreezeCommentPosted(freeze, posted) {
+    if (posted) postedFreezeComments.add(freeze.url);
+    else postedFreezeComments.delete(freeze.url);
     try {
-      if (posted) localStorage.setItem(riskRetryPrefix + risk.url, "true");
-      else localStorage.removeItem(riskRetryPrefix + risk.url);
+      if (posted) localStorage.setItem(freezeRetryPrefix + freeze.url, "true");
+      else localStorage.removeItem(freezeRetryPrefix + freeze.url);
     } catch {
       // Retain the retry marker in this tab when browser storage is unavailable.
     }
   }
 
-  async function getRiskResponse(state) {
+  async function getFreezeResponse(state) {
     const response = await fetch(state.url, {
       cache: "no-store",
       headers: { Accept: "application/json" },
@@ -905,17 +896,21 @@
       signal: AbortSignal.timeout(10_000)
     });
     if (response.status === 404) return null;
-    if (!response.ok) throw new Error("Jira risk response unavailable");
+    if (!response.ok) throw new Error("Jira freeze response unavailable");
     const { value } = await response.json();
-    if (value?.response === "no" || value?.response === "notified") return value.response;
-    throw new Error("Jira returned an unrecognized risk response");
+    if (value?.response === "yes" || value?.response === "no") return value.response;
+    throw new Error("Jira returned an unrecognized freeze response");
   }
 
-  async function saveRiskResponse(state, answer) {
-    if (state.saving) throw new Error("Risk response is already being saved");
+  async function saveFreezeResponse(state, answer) {
+    if (state.saving) throw new Error("Freeze response is already being saved");
     state.saving = true;
     state.version++;
     try {
+      if (answer === "no" && await getFreezeResponse(state) === "yes") {
+        state.answer = "yes";
+        return;
+      }
       const response = await fetch(state.url, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -928,20 +923,20 @@
       state.refreshAt = Date.now() + 30_000;
     } finally {
       state.saving = false;
+      state.refreshAt = Date.now() + 30_000;
       scheduleRefresh();
     }
   }
 
-  function riskState(issueKey, targetEnd, remaining, now) {
-    const milestone = riskDays.find(days => remaining <= days);
-    if (milestone === undefined) return null;
-    const url = `/rest/api/2/issue/${encodeURIComponent(issueKey)}/properties/jira-flow.risk.v1.${targetEnd}.${milestone}`;
-    if (!riskResponses.has(url)) riskResponses.set(url, { url, milestone, refreshAt: 0, version: 0 });
-    const state = riskResponses.get(url);
+  function freezeState(issueKey, targetEnd, remaining, now) {
+    if (remaining >= 0) return null;
+    const url = freezePropertyUrl(issueKey, targetEnd);
+    if (!freezeResponses.has(url)) freezeResponses.set(url, { url, refreshAt: 0, version: 0 });
+    const state = freezeResponses.get(url);
     if (!state.loading && !state.saving && now >= state.refreshAt) {
       const version = state.version;
       state.loading = true;
-      void getRiskResponse(state).then(answer => {
+      void getFreezeResponse(state).then(answer => {
         if (state.version === version) {
           state.answer = answer;
           state.error = false;
@@ -957,44 +952,20 @@
     return state;
   }
 
-  function confirmLeavingWithRisks(event) {
-    if (!unansweredRiskCount()) return;
-    event.preventDefault();
-    event.returnValue = true;
+  function freezePropertyUrl(issueKey, targetEnd) {
+    return `/rest/api/2/issue/${encodeURIComponent(issueKey)}/properties/tizbin.freeze.v1.${targetEnd}`;
   }
 
-  function unansweredRiskCount() {
-    if (!enabled || !isTargetBoard()) return 0;
-    const stories = new Set();
-    for (const prompt of document.querySelectorAll(`.ghx-swimlane-header[data-issue-key] ${riskPromptSelector}`)) {
-      stories.add(prompt.closest(".ghx-swimlane-header").dataset.issueKey);
-    }
-    return stories.size;
+  function confirmedFreeze(issueKey, targetEnd) {
+    return freezeResponses.get(freezePropertyUrl(issueKey, targetEnd))?.answer === "yes";
   }
 
-  function updateRiskLeaveWarning() {
-    const count = unansweredRiskCount();
-    if (!count) {
-      riskLeaveNotice?.remove();
-      riskLeaveNotice = undefined;
-      return;
-    }
-    if (!riskLeaveNotice?.isConnected) {
-      riskLeaveNotice = document.createElement("span");
-      riskLeaveNotice.id = "jira-flow-unchecked-risks";
-      riskLeaveNotice.setAttribute("role", "status");
-      document.body.append(riskLeaveNotice);
-    }
-    const notice = `You haven’t checked risks for ${count} ${count === 1 ? "story" : "stories"}.`;
-    if (riskLeaveNotice.textContent !== notice) riskLeaveNotice.textContent = notice;
-  }
-
-  function renderRiskPrompt(header, row, targetEnd, remaining, now) {
+  function renderFreezePrompt(header, row, targetEnd, remaining, now) {
     const issueKey = header.dataset.issueKey;
-    const state = riskState(issueKey, targetEnd, remaining, now);
-    const previous = row.querySelector(riskPromptSelector);
-    const indicator = row.querySelector(".jira-flow-risk-status");
-    if (!state || state.answer) {
+    const state = freezeState(issueKey, targetEnd, remaining, now);
+    const previous = row.querySelector(freezePromptSelector);
+    const indicator = row.querySelector(".jira-flow-freeze-status");
+    if (!state || state.answer === "yes") {
       previous?.remove();
       indicator?.remove();
       return;
@@ -1004,34 +975,37 @@
       previous?.remove();
       const message = indicator ?? document.createElement("span");
       if (!indicator) {
-        message.className = "jira-flow-risk-status";
+        message.className = "jira-flow-freeze-status";
         row.append(message);
       }
       if (message.textContent !== statusText) message.textContent = statusText;
       return;
     }
     indicator?.remove();
-    if (previous?.dataset.riskUrl === state.url) return;
+    if (previous?.dataset.freezeUrl === state.url && previous.dataset.freezeAnswer === String(state.answer)) return;
     previous?.remove();
 
     const prompt = document.createElement("span");
-    prompt.className = "jira-flow-risk-prompt";
-    prompt.dataset.riskUrl = state.url;
+    prompt.className = "jira-flow-freeze-prompt";
+    prompt.dataset.freezeUrl = state.url;
+    prompt.dataset.freezeAnswer = String(state.answer);
     prompt.setAttribute("role", "group");
-    prompt.setAttribute("aria-label", "Any Risks?");
+    prompt.setAttribute("aria-label", "Freezed?");
     const question = document.createElement("span");
-    question.textContent = "Any Risks?";
+    question.textContent = "Freezed?";
     prompt.append(question);
     const feedback = document.createElement("span");
     feedback.setAttribute("role", "status");
-    for (const action of ["No", "Notify PM"]) {
+    feedback.textContent = state.answer === "no" ? "Reason posted" : "";
+    for (const action of ["Yes", "No"]) {
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = action;
+      if (action === "No") { button.title = "Comment the reason"; button.setAttribute("aria-label", "No — Comment the reason"); }
       button.addEventListener("click", async () => {
         if (state.saving || posting.has(issueKey)) return;
-        if (action === "Notify PM") {
-          const draft = header.querySelector(":scope > .jira-flow-risk-draft");
+        if (action === "No") {
+          const draft = header.querySelector(":scope > .jira-flow-freeze-draft");
           if (draft) draft.querySelector("textarea")?.focus({ preventScroll: true });
           else openCommentForm(header, null, issueKey, state);
           return;
@@ -1039,9 +1013,8 @@
         button.disabled = true;
         feedback.textContent = "";
         try {
-          await saveRiskResponse(state, "no");
+          await saveFreezeResponse(state, "yes");
           prompt.remove();
-          updateRiskLeaveWarning();
         } catch {
           feedback.textContent = "Couldn’t save. Try again.";
           button.disabled = false;
@@ -1108,11 +1081,11 @@
       return;
     }
     const remaining = daysRemaining(timestamp, now);
-    const frozen = remaining < 0 && statusName(issue?.issueType) === "story" && issue.canFreeze;
-    const countdown = frozen ? "Freezed!" :
+    const frozen = remaining < 0 && confirmedFreeze(header.dataset.issueKey, targetEnd);
+    const countdown = frozen ? "Freeze" :
       `${Math.abs(remaining)} ${Math.abs(remaining) === 1 ? "day" : "days"} ${remaining < 0 ? "overdue" : "remaining"}`;
     if (previous?.dataset.countdown === countdown && previous.dataset.targetEnd === targetEnd) {
-      renderRiskPrompt(header, previous, targetEnd, remaining, now);
+      renderFreezePrompt(header, previous, targetEnd, remaining, now);
       return;
     }
 
@@ -1127,7 +1100,7 @@
     badge.classList.toggle("jira-flow-countdown-shake", remaining >= 0 && remaining < 5);
     badge.textContent = countdown;
     row.replaceChildren(badge);
-    renderRiskPrompt(header, row, targetEnd, remaining, now);
+    renderFreezePrompt(header, row, targetEnd, remaining, now);
     if (!previous) heading.append(row);
   }
 
@@ -1141,7 +1114,7 @@
       if (requests.get(key) === entry) {
         Object.assign(entry, {
           pending: false, controller: null, visits: issue?.visits ?? null,
-          targetEnd: issue?.targetEnd ?? null, issueType: issue?.issueType, canFreeze: issue?.canFreeze,
+          targetEnd: issue?.targetEnd ?? null, issueType: issue?.issueType,
           assignee: issue?.assignee,
           expires: Date.now() + refreshAfter
         });
@@ -1214,7 +1187,6 @@
       window.dispatchEvent(new Event("resize"));
     }
     if (!active) {
-      updateRiskLeaveWarning();
       sortSwimlanes(false, Date.now());
       document.getElementById("ghx-pool-column")?.classList.remove(compactClass);
       for (const request of requests.values()) request.controller?.abort();
@@ -1299,9 +1271,6 @@
   }
 
   new MutationObserver(records => {
-    if (records.some(record => record.type === "childList" &&
-        [...record.addedNodes, ...record.removedNodes].some(node => node.nodeType === 1 &&
-          (node.matches(riskPromptSelector) || node.querySelector(riskPromptSelector))))) updateRiskLeaveWarning();
     if (records.some(record => record.attributeName !== "class" ||
         record.target.matches(".ghx-swimlane-header[data-issue-key]"))) scheduleRefresh();
   }).observe(document.body, {
@@ -1312,7 +1281,6 @@
     attributeFilter: ["data-issue-key", "data-column-id", "disabled", "aria-disabled", "class"]
   });
   window.addEventListener("hashchange", scheduleRefresh);
-  window.addEventListener("beforeunload", confirmLeavingWithRisks);
   window.addEventListener("popstate", scheduleRefresh);
   window.addEventListener("scroll", positionCommentForms, { capture: true, passive: true });
   window.addEventListener("resize", positionCommentForms);

@@ -148,7 +148,7 @@
   animation: jira-flow-shake 10s infinite;
 }
 
-.jira-flow-risk-prompt {
+.jira-flow-freeze-prompt {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -160,7 +160,7 @@
   font: 600 11px/1.35 system-ui, sans-serif;
 }
 
-.jira-flow-risk-prompt button {
+.jira-flow-freeze-prompt button {
   padding: 3px 5px;
   border: 0;
   border-radius: 4px;
@@ -170,21 +170,21 @@
   cursor: pointer;
 }
 
-.jira-flow-risk-prompt button:last-of-type {
-  background: #0c66e4;
+.jira-flow-freeze-prompt button:first-of-type {
+  background: #216e4e;
   color: #fff;
 }
 
-.jira-flow-risk-prompt [role="status"]:empty {
+.jira-flow-freeze-prompt [role="status"]:empty {
   display: none;
 }
 
-.jira-flow-risk-status {
+.jira-flow-freeze-status {
   color: #44546f;
   font: 600 11px/1.35 system-ui, sans-serif;
 }
 
-.jira-flow-risk-prompt button:focus-visible {
+.jira-flow-freeze-prompt button:focus-visible {
   box-shadow: inset 0 0 0 2px #172b4d;
 }
 
@@ -452,20 +452,6 @@
   max-width: calc(100vw - 32px);
 }
 
-#jira-flow-unchecked-risks {
-  position: fixed;
-  right: 16px;
-  bottom: 56px;
-  z-index: 901;
-  max-width: calc(100vw - 32px);
-  width: max-content;
-  padding: 5px 9px;
-  border: 1px solid #f5cd47;
-  border-radius: 6px;
-  background: #fff7d6;
-  color: #533f04;
-  font: 600 12px/1.4 system-ui, sans-serif;
-}
 
 .jira-flow-clean:has(#jira-flow-controls > #jira-flow-release) #ghx-release {
   position: absolute;
@@ -654,7 +640,7 @@
 .tizbin-dark #ghx-pool-column .ghx-issue[data-issue-key],
 .tizbin-dark #jira-flow-controls > button,
 .tizbin-dark #jira-flow-team-row li > button,
-.tizbin-dark .jira-flow-risk-prompt,
+.tizbin-dark .jira-flow-freeze-prompt,
 .tizbin-dark .jira-flow-comment-form:popover-open {
   background-color: #242424 !important;
   border-color: #3e3e42;
@@ -669,7 +655,7 @@
   color: #f2f2f2 !important;
 }
 
-.tizbin-dark :is(.ghx-column-title, .ghx-key-link, .jira-flow-risk-status) {
+.tizbin-dark :is(.ghx-column-title, .ghx-key-link, .jira-flow-freeze-status) {
   color: #b8b8bc !important;
 }
 
@@ -698,7 +684,7 @@
 }
 
 .tizbin-dark .jira-flow-comment-form :is(textarea, input),
-.tizbin-dark .jira-flow-risk-prompt button:first-of-type {
+.tizbin-dark .jira-flow-freeze-prompt button:last-of-type {
   background: #1e1e1e;
   border-color: #3e3e42;
   color: #f2f2f2;
@@ -862,7 +848,6 @@ body:has(#tizbin-schedule) #jira-flow-controls { max-width: calc(100vw - 488px);
 
 @media (max-width: 1100px) {
   body:has(#tizbin-schedule) #jira-flow-controls { bottom: 160px; max-width: calc(100vw - 32px); }
-  body:has(#tizbin-schedule) #jira-flow-unchecked-risks { bottom: 202px; }
 }
 
 

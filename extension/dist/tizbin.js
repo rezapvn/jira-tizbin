@@ -1,9 +1,9 @@
-/* Tizbin 0.2.7, build 8 */
+/* Tizbin 0.2.8, build 9 */
 (() => {
 if (document.documentElement.dataset.tizbinBuild) return;
 const style = document.createElement("style");
 style.id = "tizbin-application-style";
-style.textContent = ".jira-flow-clean #gh #ghx-work #ghx-pool-column.jira-flow-compact :is(#ghx-column-headers, .ghx-columns, .ghx-zone-overlay-table) {\n  grid-template-columns: var(--jira-flow-tracks);\n  min-width: var(--jira-flow-min-grid-width);\n}\n\n.jira-flow-clean #gh #ghx-work #ghx-pool-column.jira-flow-compact :is(#ghx-column-headers, .ghx-columns, .ghx-zone-overlay-table) > :is(.ghx-column, .ghx-zone-overlay-column) {\n  min-width: 0;\n}\n\n.jira-flow-clean #ghx-pool-column.jira-flow-compact .ghx-swimlane {\n  min-width: var(--jira-flow-min-grid-width);\n}\n\n.jira-flow-clean #gh #ghx-work #ghx-pool-column.jira-flow-compact .ghx-column.jira-flow-prompt-column {\n  padding-right: var(--jira-flow-prompt-gutter);\n}\n\n.jira-flow-clean .ghx-swimlane .ghx-column > .ghx-show-old {\n  display: none !important;\n}\n\n.jira-flow-clean #ghx-pool-column.jira-flow-compact #ghx-column-headers .ghx-column-header-left {\n  min-width: 0;\n}\n\n.jira-flow-clean #ghx-pool-column.jira-flow-compact #ghx-column-headers .ghx-column-title {\n  flex: 1 1 0;\n  min-width: 0;\n  overflow: hidden;\n  white-space: nowrap;\n}\n\n.jira-flow-clean #ghx-pool-column.jira-flow-compact #ghx-column-headers .ghx-column-title[style*=\"--jira-flow-title-size:\"] {\n  font-size: var(--jira-flow-title-size);\n}\n\n.jira-flow-clean .ghx-swimlane + .ghx-swimlane > .ghx-swimlane-header {\n  border-block-start: 1px solid #b6c4d5;\n}\n\n.jira-flow-clean #ghx-pool-column .ghx-swimlane-header {\n  background-color: #e9f2ff !important;\n  z-index: 10;\n  top: 42px !important;\n}\n\n.jira-flow-clean #ghx-pool-column .ghx-swimlane > .ghx-columns {\n  position: relative;\n  z-index: 0;\n  isolation: isolate;\n}\n\n.jira-flow-clean #ghx-pool-column .ghx-swimlane-header:has(.jira-flow-countdown-urgent) {\n  background-color: #ffeceb !important;\n}\n\n.jira-flow-clean #ghx-pool-column .ghx-swimlane-header:has(.jira-flow-countdown-frozen) {\n  background-color: #d3f1df !important;\n}\n\n.jira-flow-clean #ghx-pool-column .ghx-swimlane-header[data-issue-key] {\n  /* Clip the header without creating a nearer scroll container for its sticky contents. */\n  overflow: clip;\n}\n\n.jira-flow-clean #ghx-pool-column .ghx-swimlane-header[data-issue-key] > .ghx-heading {\n  position: sticky;\n  left: 20px;\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);\n  gap: 8px;\n  inline-size: min(100%, calc(var(--jira-flow-viewport-width, 100vw) - 40px));\n  max-inline-size: min(100%, calc(var(--jira-flow-viewport-width, 100vw) - 40px));\n}\n\n.jira-flow-clean #ghx-pool-column .ghx-swimlane-header[data-issue-key] > .ghx-heading:has(> .jira-flow-story-meta) {\n  inline-size: min(100%, calc(var(--jira-flow-viewport-width, 100vw) - 40px));\n}\n\n.jira-flow-clean #ghx-pool-column .ghx-swimlane-header[data-issue-key] > .ghx-heading > .ghx-summary {\n  grid-column: 2;\n  grid-row: 1;\n  justify-self: stretch;\n  text-align: center !important;\n  min-width: 0;\n  margin: 0;\n}\n\n.jira-flow-clean #ghx-pool-column .ghx-swimlane-header[data-issue-key] > .ghx-heading > .ghx-summary > .ghx-inner {\n  display: block;\n  width: 100%;\n  text-align: center;\n}\n\n.jira-flow-clean .ghx-heading > .ghx-heading-expander {\n  grid-column: 1;\n  grid-row: 1;\n  justify-self: start;\n}\n\n.jira-flow-clean .ghx-heading > .jira-flow-successor {\n  grid-column: 1;\n  grid-row: 1;\n  min-width: 0;\n  margin-left: 28px;\n}\n\n.jira-flow-clean .ghx-heading > .jira-flow-story-meta {\n  grid-column: 3;\n  grid-row: 1;\n  justify-self: end;\n}\n\n.jira-flow-clean .jira-flow-native-flag {\n  display: none !important;\n}\n\n.jira-flow-story-meta {\n  display: flex;\n  flex: 0 0 auto;\n  align-items: center;\n  gap: 6px;\n  margin-left: auto;\n  padding-left: 8px;\n  direction: ltr;\n  white-space: nowrap;\n}\n\n.jira-flow-countdown {\n  padding: 3px 6px;\n  border-radius: 4px;\n  font: 600 11px/1.35 system-ui, sans-serif;\n  background: #e9f2ff;\n  color: #0c66e4;\n}\n\n.jira-flow-countdown-urgent {\n  background: #ffeceb;\n  color: #ae2e24;\n}\n\n.jira-flow-countdown-frozen {\n  background: #d3f1df;\n  color: #216e4e;\n}\n\n.jira-flow-countdown-shake {\n  animation: jira-flow-shake 10s infinite;\n}\n\n.jira-flow-risk-prompt {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  padding: 3px 5px 3px 7px;\n  border: 1px solid #b6c2cf;\n  border-radius: 6px;\n  background: #fff;\n  color: #172b4d;\n  font: 600 11px/1.35 system-ui, sans-serif;\n}\n\n.jira-flow-risk-prompt button {\n  padding: 3px 5px;\n  border: 0;\n  border-radius: 4px;\n  background: #f1f2f4;\n  color: #172b4d;\n  font: inherit;\n  cursor: pointer;\n}\n\n.jira-flow-risk-prompt button:last-of-type {\n  background: #0c66e4;\n  color: #fff;\n}\n\n.jira-flow-risk-prompt [role=\"status\"]:empty {\n  display: none;\n}\n\n.jira-flow-risk-status {\n  color: #44546f;\n  font: 600 11px/1.35 system-ui, sans-serif;\n}\n\n.jira-flow-risk-prompt button:focus-visible {\n  box-shadow: inset 0 0 0 2px #172b4d;\n}\n\n.jira-flow-clean .ghx-swimlane .ghx-columns > .ghx-column,\n.jira-flow-clean .ghx-swimlane .ghx-column > .ghx-parent-group.ghx-away.js-fake-parent {\n  background-color: transparent;\n}\n\n.jira-flow-clean .ghx-swimlane .ghx-column .ghx-issue[data-issue-key] {\n  border-color: #dfe4ec;\n  border-radius: 10px;\n  box-shadow: 0 1px 3px rgb(23 43 77 / 8%);\n}\n\n.jira-flow-clean .ghx-issue[data-issue-key].jira-flow-team-highlight {\n  background-color: #a9edf4 !important;\n}\n\n.jira-flow-clean .ghx-issue .ghx-key-link {\n  color: #526179;\n}\n\n.jira-flow-clean .ghx-issue .ghx-summary {\n  margin-top: 3px;\n  font-weight: 600;\n}\n\n.jira-flow-clean .ghx-issue > .ghx-card-footer {\n  align-items: center;\n  margin-top: 6px;\n}\n\n.jira-flow-clean .ghx-issue .ghx-extra-fields:not(:has(.ghx-extra-field:not(.jira-flow-empty-field))) {\n  display: none !important;\n}\n\n.jira-flow-clean .ghx-issue:has(.jira-flow-ages):not(:has(.ghx-extra-fields .ghx-extra-field:not(.jira-flow-empty-field))) > .ghx-card-footer {\n  margin-top: 0 !important;\n}\n\n.jira-flow-clean .ghx-issue > .ghx-card-footer > .ghx-avatar {\n  position: absolute;\n  top: -12px;\n  right: 8px;\n  z-index: 2;\n  flex: 0 0 36px;\n  width: 36px;\n  height: 36px;\n  margin: 0;\n}\n\n.jira-flow-clean .ghx-issue > .ghx-card-footer .ghx-avatar-img {\n  display: block;\n  width: 36px;\n  height: 36px;\n  max-width: none;\n  border-radius: 50%;\n  object-fit: cover;\n  box-shadow: 0 0 0 3px #fff;\n}\n\n.jira-flow-clean .ghx-issue[data-issue-key]:has(> .ghx-card-footer > .ghx-avatar) {\n  overflow: visible;\n  content-visibility: visible;\n  margin-top: 18px;\n}\n\n.jira-flow-clean .ghx-issue:has(> .ghx-card-footer > .ghx-avatar) .ghx-key {\n  padding-right: 34px;\n}\n\n.jira-flow-clean .ghx-issue > .ghx-card-footer:not(:has(> :not(.ghx-avatar, .ghx-type, .ghx-flags))):not(:has(.ghx-flag)) {\n  min-height: 0 !important;\n  height: 0 !important;\n  margin: 0 !important;\n  padding: 0 !important;\n}\n\n.jira-flow-clean .ghx-issue > .ghx-card-footer > .ghx-flags:not(:has(.ghx-flag)) {\n  display: none !important;\n}\n\n.jira-flow-clean .ghx-issue[data-issue-key]:has(> .jira-flow-comment-prompt) {\n  overflow: visible;\n  /* Jira's content-visibility: auto clips the button at the card edge. */\n  content-visibility: visible;\n}\n\n.ghx-issue > .jira-flow-comment-prompt {\n  position: absolute;\n  left: calc(100% + 4px);\n  top: 8px;\n  z-index: 1;\n  display: inline-grid;\n  place-items: center;\n  width: 40px;\n  height: 40px;\n  padding: 0;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  cursor: pointer;\n  font-size: 36px;\n  line-height: 1;\n  animation: jira-flow-shake 10s infinite;\n}\n\n.jira-flow-comment-prompt::before {\n  content: \"💣\";\n}\n\n.jira-flow-comment-prompt:is(:hover, :focus-visible, [aria-expanded=\"true\"]) {\n  animation: none;\n  background: #e9f2ff;\n}\n\n.jira-flow-comment-prompt:is(:hover, :focus-visible, [aria-expanded=\"true\"])::before {\n  content: \"💬\";\n}\n\n.jira-flow-comment-prompt[aria-expanded=\"false\"]:is(:hover, :focus-visible)::after {\n  content: attr(data-question);\n  position: absolute;\n  top: calc(100% + 6px);\n  left: 0;\n  width: max-content;\n  max-width: 220px;\n  padding: 6px 8px;\n  border-radius: 6px;\n  background: #172b4d;\n  color: #fff;\n  font: 500 12px/1.35 system-ui, sans-serif;\n  text-align: left;\n  white-space: normal;\n  pointer-events: none;\n}\n\n.ghx-issue:has(> .jira-flow-comment-prompt[aria-expanded=\"false\"]:is(:hover, :focus-visible)) {\n  z-index: 3;\n}\n\n@keyframes jira-flow-shake {\n  0%, 5%, 100% { transform: none; }\n  1%, 3% { transform: rotate(-12deg); }\n  2%, 4% { transform: rotate(12deg); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .jira-flow-comment-prompt,\n  .jira-flow-countdown-shake { animation: none; }\n}\n\n.jira-flow-comment-form:popover-open {\n  position: fixed;\n  inset: auto;\n  display: grid;\n  gap: 6px;\n  box-sizing: border-box;\n  width: min(250px, calc(100vw - 16px));\n  overflow: auto;\n  margin: 0;\n  padding: 10px;\n  border: 1px solid #dfe4ec;\n  border-radius: 6px;\n  background: #fff;\n  color: #172b4d;\n  box-shadow: 0 6px 18px rgb(23 43 77 / 18%);\n  font: 12px/1.35 system-ui, sans-serif;\n}\n\n.jira-flow-comment-form textarea {\n  box-sizing: border-box;\n  width: 100%;\n  min-width: 0;\n  resize: vertical;\n  font: inherit;\n}\n\n.jira-flow-comment-controls {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: end;\n  gap: 6px;\n}\n\n.jira-flow-comment-controls button {\n  padding: 4px 6px;\n  border: 0;\n  border-radius: 4px;\n  background: #0c66e4;\n  color: #fff;\n  cursor: pointer;\n  font: inherit;\n}\n\n.jira-flow-comment-controls label {\n  display: grid;\n  gap: 2px;\n}\n\n.jira-flow-comment-controls input {\n  box-sizing: border-box;\n  width: 64px;\n  appearance: auto;\n  font: inherit;\n}\n\n.jira-flow-comment-controls input::-webkit-inner-spin-button {\n  opacity: 1;\n}\n\n.jira-flow-comment-form [role=\"status\"]:empty {\n  display: none;\n}\n\n.ghx-issue .jira-flow-ages {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 4px;\n  padding: 4px 0;\n}\n\n.jira-flow-ages > span {\n  padding: 2px 6px;\n  border-radius: 4px;\n  background: #ffeceb;\n  color: #ae2e24;\n  font: 600 11px/1.4 system-ui, sans-serif;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n.jira-flow-clean #page > #header,\n.jira-flow-clean #content > #sidebar,\n.jira-flow-clean #gh > #ghx-header,\n.jira-flow-clean #ghx-controls-work {\n  display: none !important;\n}\n\n.jira-flow-clean #page > #announcement-banner:not(:has(> :not(script, style))) {\n  display: none !important;\n}\n\n.jira-flow-clean #ghx-column-headers > .ghx-column[data-id=\"5860\"],\n.jira-flow-clean .ghx-swimlane .ghx-column[data-column-id=\"5860\"] .ghx-issue[data-issue-key] {\n  opacity: 0.3;\n}\n\n.jira-flow-clean #ghx-column-headers .ghx-qty,\n.jira-flow-clean #ghx-column-headers .jxls-export-dropdown-trigger,\n.jira-flow-clean .ghx-issue > .ghx-card-footer > .ghx-type,\n.jira-flow-clean .ghx-issue > .ghx-card-footer .ghx-priority,\n.jira-flow-clean .ghx-issue .jira-flow-empty-field,\n.jira-flow-clean .ghx-swimlane-header[data-issue-key] .ghx-info > .ghx-description {\n  display: none !important;\n}\n\n#jira-flow-controls {\n  position: fixed;\n  right: 16px;\n  bottom: 16px;\n  z-index: 900;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  max-width: calc(100vw - 32px);\n}\n\n#jira-flow-unchecked-risks {\n  position: fixed;\n  right: 16px;\n  bottom: 56px;\n  z-index: 901;\n  max-width: calc(100vw - 32px);\n  width: max-content;\n  padding: 5px 9px;\n  border: 1px solid #f5cd47;\n  border-radius: 6px;\n  background: #fff7d6;\n  color: #533f04;\n  font: 600 12px/1.4 system-ui, sans-serif;\n}\n\n.jira-flow-clean:has(#jira-flow-controls > #jira-flow-release) #ghx-release {\n  position: absolute;\n  visibility: hidden;\n}\n\n#jira-flow-controls > button {\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  padding: 6px 9px;\n  border: 1px solid #b6c2cf;\n  border-radius: 999px;\n  background: #fff;\n  color: #172b4d;\n  box-shadow: 0 2px 6px rgb(9 30 66 / 16%);\n  font: 600 12px/1.4 system-ui, sans-serif;\n  cursor: pointer;\n}\n\n#jira-flow-switch::after {\n  content: \"\";\n  width: 26px;\n  height: 14px;\n  border-radius: 999px;\n  background: radial-gradient(circle at 7px 7px, #fff 4px, transparent 4.5px) #626f86;\n}\n\n#jira-flow-switch[aria-checked=\"true\"]::after {\n  background: radial-gradient(circle at 19px 7px, #fff 4px, transparent 4.5px) #0c66e4;\n}\n\n#jira-flow-controls > button:focus-visible {\n  box-shadow: 0 0 0 2px #0c66e4, 0 2px 6px rgb(9 30 66 / 16%);\n}\n\n#jira-flow-release:disabled,\n#jira-flow-create:disabled {\n  opacity: 0.5;\n  cursor: default;\n}\n\n#jira-flow-team-row {\n  display: flex;\n  min-width: 0;\n  gap: 6px;\n  overflow-x: auto;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n\n#jira-flow-team-row:empty {\n  display: none;\n}\n\n#jira-flow-team-row li {\n  flex: 0 0 auto;\n  margin: 0;\n}\n\n#jira-flow-team-row li > button {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 2px 8px 2px 3px;\n  border: 1px solid #b6c2cf;\n  border-radius: 999px;\n  background: #fff;\n  color: #172b4d;\n  font: 600 12px/1.4 system-ui, sans-serif;\n  white-space: nowrap;\n  cursor: pointer;\n}\n\n#jira-flow-team-row li > button:is(:hover, :focus-visible, [aria-pressed=\"true\"]) {\n  box-shadow: inset 0 0 0 1px #0c66e4;\n}\n\n#jira-flow-team-row .jira-flow-team-idle > button {\n  color: #991b1b;\n  background: #ffe1de;\n  border-color: #dc2626;\n  animation: jira-flow-team-alert 10s infinite;\n}\n\n#jira-flow-team-row .jira-flow-team-warning {\n  display: inline-flex;\n  align-items: center;\n  gap: 3px;\n  padding: 2px 6px;\n  border-radius: 999px;\n  background: #b91c1c;\n  color: #fff;\n  font-size: 11px;\n  font-weight: 700;\n}\n\n@keyframes jira-flow-team-alert {\n  0%, 8%, 100% { filter: brightness(1); }\n  4% { filter: brightness(1.2); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  #jira-flow-team-row .jira-flow-team-idle > button { animation: none; }\n}\n\n.jira-flow-team-avatar {\n  position: relative;\n  display: grid;\n  place-items: center;\n  width: 28px;\n  height: 28px;\n  overflow: hidden;\n  border-radius: 50%;\n  background: #f1f2f4;\n  color: #44546f;\n  font-weight: 600;\n}\n\n.jira-flow-team-avatar > img {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n.jira-flow-clean .ghx-swimlane-header[data-issue-key] > .ghx-heading > :is(.ghx-swimlane-avatar, .ghx-parent-key, .ghx-info) {\n  display: none !important;\n}\n\n.jira-flow-successor {\n  display: inline-flex;\n  align-items: center;\n  flex: 0 0 auto;\n  gap: 6px;\n  margin-left: 12px;\n  font: 500 12px/1.4 system-ui, sans-serif;\n  white-space: nowrap;\n}\n\n.jira-flow-successor img {\n  width: 28px;\n  height: 28px;\n  border-radius: 50%;\n  object-fit: cover;\n}\n\n#tizbin-dark-toggle[aria-checked=\"true\"] {\n  box-shadow: inset 0 0 0 2px #b8b8bc;\n}\n\n.tizbin-dark {\n  color-scheme: dark;\n}\n\n.tizbin-dark :is(body, #page, #content, #main, #gh, #ghx-content-main, #ghx-pool-column, #ghx-pool, #ghx-column-headers) {\n  background-color: #1e1e1e !important;\n  color: #f2f2f2;\n}\n\n.tizbin-dark #ghx-pool-column .ghx-swimlane-header {\n  background-color: #2d2d30 !important;\n  color: #f2f2f2;\n}\n\n.tizbin-dark #ghx-column-headers > .ghx-column {\n  background-color: #1e1e1e !important;\n  border-color: #3e3e42 !important;\n}\n\n.tizbin-dark #ghx-column-headers :is(.ghx-column-header-content, .ghx-column-header-left, .ghx-column-title, .ghx-limits, .ghx-controls) {\n  background-color: transparent !important;\n  border-color: #3e3e42 !important;\n}\n\n.tizbin-dark #ghx-pool-column .ghx-swimlane-header:has(.jira-flow-countdown-urgent) {\n  background-color: #4c2028 !important;\n}\n\n.tizbin-dark #ghx-pool-column .ghx-swimlane-header:has(.jira-flow-countdown-frozen) {\n  background-color: #163d32 !important;\n}\n\n.tizbin-dark #ghx-pool-column .ghx-issue[data-issue-key],\n.tizbin-dark #jira-flow-controls > button,\n.tizbin-dark #jira-flow-team-row li > button,\n.tizbin-dark .jira-flow-risk-prompt,\n.tizbin-dark .jira-flow-comment-form:popover-open {\n  background-color: #242424 !important;\n  border-color: #3e3e42;\n  color: #f2f2f2;\n}\n\n.tizbin-dark #ghx-pool-column .ghx-issue[data-issue-key].jira-flow-team-highlight {\n  background-color: #164e63 !important;\n}\n\n.tizbin-dark :is(.ghx-summary, .ghx-summary .ghx-inner, .jira-flow-successor) {\n  color: #f2f2f2 !important;\n}\n\n.tizbin-dark :is(.ghx-column-title, .ghx-key-link, .jira-flow-risk-status) {\n  color: #b8b8bc !important;\n}\n\n.tizbin-dark .ghx-swimlane + .ghx-swimlane > .ghx-swimlane-header {\n  border-color: #3e3e42;\n}\n\n.tizbin-dark :is(.jira-flow-ages > span, .jira-flow-countdown-urgent),\n.tizbin-dark #jira-flow-team-row .jira-flow-team-idle > button {\n  background: #4c2028;\n  color: #fca5a5;\n}\n\n.tizbin-dark .jira-flow-countdown:not(.jira-flow-countdown-urgent, .jira-flow-countdown-frozen) {\n  background: #2d2d30;\n  color: #f2f2f2;\n}\n\n.tizbin-dark .jira-flow-countdown-frozen {\n  background: #163d32;\n  color: #86efac;\n}\n\n.tizbin-dark .ghx-issue > .ghx-card-footer .ghx-avatar-img {\n  box-shadow: 0 0 0 3px #242424;\n}\n\n.tizbin-dark .jira-flow-comment-form :is(textarea, input),\n.tizbin-dark .jira-flow-risk-prompt button:first-of-type {\n  background: #1e1e1e;\n  border-color: #3e3e42;\n  color: #f2f2f2;\n}\n.jira-flow-clean #ghx-column-header-group {\n  background-color: #fff !important;\n  height: 42px !important;\n  min-height: 42px !important;\n}\n\n.tizbin-dark #ghx-column-header-group {\n  background-color: #1e1e1e !important;\n}\n\n.jira-flow-clean #gh #ghx-column-headers {\n  height: 42px !important;\n  min-height: 42px !important;\n}\n\n.jira-flow-clean #gh #ghx-column-headers > .ghx-column {\n  box-sizing: border-box;\n  height: 42px !important;\n  min-height: 42px !important;\n  padding: 11px 0 11px 9px;\n  border-bottom: 0 !important;\n}\n\n\n/* Jira renders transition targets separately from the issue-card surfaces. */\n.tizbin-dark .ghx-zone-cell,\n.tizbin-dark #ghx-pool-column :is(.ghx-sortable-placeholder, .ghx-issue.ui-sortable-placeholder) {\n  background: #2d2d30 !important;\n  border-color: #68686e !important;\n  box-shadow: none !important;\n}\n\n.tizbin-dark .ghx-zone-cell h2 {\n  color: #b8b8bc !important;\n}\n\n.tizbin-dark .ghx-zone-row.ghx-target-hover .ghx-zone-cell {\n  background: #3a3a3d !important;\n  border-color: #b8b8bc !important;\n}\n\n.tizbin-dark .ghx-zone-row.ghx-target-hover .ghx-zone-cell h2 {\n  color: #f2f2f2 !important;\n}\n\n\n/* AUI flags are Jira's transient status-change and notification toasts. */\n.tizbin-dark .aui-flag .aui-message {\n  --aui-message-icolor: #b8b8bc;\n  --aui-focus: #b8b8bc;\n  background: #242424 !important;\n  color: #f2f2f2 !important;\n  border: 1px solid #3e3e42 !important;\n  box-shadow: 0 8px 24px #0006 !important;\n}\n\n.tizbin-dark .aui-flag :is(.aui-message-success, .aui-message-confirmation) {\n  --aui-message-icolor: #86efac;\n}\n\n.tizbin-dark .aui-flag .aui-message-warning {\n  --aui-message-icolor: #fcd34d;\n}\n\n.tizbin-dark .aui-flag .aui-message-error {\n  --aui-message-icolor: #fca5a5;\n}\n\n.tizbin-dark .aui-flag .aui-message-change {\n  --aui-message-icolor: #b8b8bc;\n}\n\n.tizbin-dark .aui-flag .aui-message a,\n.tizbin-dark .aui-flag .aui-close-button {\n  color: #b8b8bc !important;\n}\n\n.tizbin-dark .aui-flag .aui-message a:hover,\n.tizbin-dark .aui-flag .aui-close-button:hover {\n  color: #f2f2f2 !important;\n}\n\n.tizbin-dark .aui-flag .aui-message :is(a, button):focus-visible {\n  outline: 2px solid #b8b8bc;\n  outline-offset: 2px;\n}\n\n\n.tizbin-dark #jira-flow-team-row .jira-flow-team-idle > button {\n  background: #572029 !important;\n  border-color: #ef6464;\n  color: #fecaca;\n}\n\n\n#tizbin-schedule {\n  position: fixed;\n  left: 16px;\n  bottom: 16px;\n  z-index: 900;\n  width: max-content;\n  max-width: min(440px, calc(100vw - 32px));\n  box-sizing: border-box;\n  padding: 10px 12px;\n  border: 1px solid #b6c2cf;\n  border-radius: 12px;\n  background: #fff;\n  color: #172b4d;\n  box-shadow: 0 4px 16px #091e4226;\n  font: 12px/1.4 system-ui, sans-serif;\n  direction: ltr;\n}\n\n#tizbin-schedule.tizbin-schedule-editing { width: 440px; }\n#tizbin-schedule [hidden] { display: none !important; }\n#tizbin-schedule .tizbin-schedule-view { display: flex; align-items: center; gap: 10px; }\n#tizbin-schedule .tizbin-schedule-view > span { font-weight: 600; }\n\n#tizbin-schedule .tizbin-schedule-row {\n  display: grid;\n  grid-template-columns: 38px minmax(0, 1fr) minmax(0, 1fr);\n  gap: 8px;\n  align-items: center;\n  margin-bottom: 6px;\n}\n\n#tizbin-schedule label {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  margin: 0;\n  min-width: 0;\n  font: inherit;\n}\n\n#tizbin-schedule :is(select, button) {\n  border: 1px solid #b6c2cf;\n  border-radius: 6px;\n  background: #f7f8f9;\n  color: #172b4d;\n  padding: 3px 5px;\n  font: inherit;\n}\n\n#tizbin-schedule select { min-width: 0; width: 100%; }\n#tizbin-schedule button { cursor: pointer; }\n#tizbin-schedule :disabled { opacity: .6; cursor: default; }\n#tizbin-schedule :is(select, button):focus-visible { outline: 2px solid #0c66e4; outline-offset: 2px; }\n#tizbin-schedule .tizbin-schedule-footer { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }\n#tizbin-schedule [role=\"status\"] { display: block; margin-top: 6px; font-size: 11px; }\n#tizbin-schedule .tizbin-schedule-error { color: #ae2e24; }\nbody:has(#tizbin-schedule) #jira-flow-controls { max-width: calc(100vw - 488px); }\n\n.tizbin-dark #tizbin-schedule { background: #242424; color: #f2f2f2; border-color: #3e3e42; }\n.tizbin-dark #tizbin-schedule :is(select, button) { background: #2d2d30; color: #f2f2f2; border-color: #68686e; }\n.tizbin-dark #tizbin-schedule .tizbin-schedule-error { color: #fca5a5; }\n\n@media (max-width: 1100px) {\n  body:has(#tizbin-schedule) #jira-flow-controls { bottom: 160px; max-width: calc(100vw - 32px); }\n  body:has(#tizbin-schedule) #jira-flow-unchecked-risks { bottom: 202px; }\n}\n\n\n.tizbin-dark .ghx-issue > .jira-flow-comment-prompt:is(:hover, :focus-visible, [aria-expanded=\"true\"]) {\n  background: #3a3a3d;\n}\n\n.tizbin-dark .ghx-issue > .jira-flow-comment-prompt:focus-visible {\n  outline: 2px solid #b8b8bc;\n  outline-offset: 2px;\n}\n";
+style.textContent = ".jira-flow-clean #gh #ghx-work #ghx-pool-column.jira-flow-compact :is(#ghx-column-headers, .ghx-columns, .ghx-zone-overlay-table) {\n  grid-template-columns: var(--jira-flow-tracks);\n  min-width: var(--jira-flow-min-grid-width);\n}\n\n.jira-flow-clean #gh #ghx-work #ghx-pool-column.jira-flow-compact :is(#ghx-column-headers, .ghx-columns, .ghx-zone-overlay-table) > :is(.ghx-column, .ghx-zone-overlay-column) {\n  min-width: 0;\n}\n\n.jira-flow-clean #ghx-pool-column.jira-flow-compact .ghx-swimlane {\n  min-width: var(--jira-flow-min-grid-width);\n}\n\n.jira-flow-clean #gh #ghx-work #ghx-pool-column.jira-flow-compact .ghx-column.jira-flow-prompt-column {\n  padding-right: var(--jira-flow-prompt-gutter);\n}\n\n.jira-flow-clean .ghx-swimlane .ghx-column > .ghx-show-old {\n  display: none !important;\n}\n\n.jira-flow-clean #ghx-pool-column.jira-flow-compact #ghx-column-headers .ghx-column-header-left {\n  min-width: 0;\n}\n\n.jira-flow-clean #ghx-pool-column.jira-flow-compact #ghx-column-headers .ghx-column-title {\n  flex: 1 1 0;\n  min-width: 0;\n  overflow: hidden;\n  white-space: nowrap;\n}\n\n.jira-flow-clean #ghx-pool-column.jira-flow-compact #ghx-column-headers .ghx-column-title[style*=\"--jira-flow-title-size:\"] {\n  font-size: var(--jira-flow-title-size);\n}\n\n.jira-flow-clean .ghx-swimlane + .ghx-swimlane > .ghx-swimlane-header {\n  border-block-start: 1px solid #b6c4d5;\n}\n\n.jira-flow-clean #ghx-pool-column .ghx-swimlane-header {\n  background-color: #e9f2ff !important;\n  z-index: 10;\n  top: 42px !important;\n}\n\n.jira-flow-clean #ghx-pool-column .ghx-swimlane > .ghx-columns {\n  position: relative;\n  z-index: 0;\n  isolation: isolate;\n}\n\n.jira-flow-clean #ghx-pool-column .ghx-swimlane-header:has(.jira-flow-countdown-urgent) {\n  background-color: #ffeceb !important;\n}\n\n.jira-flow-clean #ghx-pool-column .ghx-swimlane-header:has(.jira-flow-countdown-frozen) {\n  background-color: #d3f1df !important;\n}\n\n.jira-flow-clean #ghx-pool-column .ghx-swimlane-header[data-issue-key] {\n  /* Clip the header without creating a nearer scroll container for its sticky contents. */\n  overflow: clip;\n}\n\n.jira-flow-clean #ghx-pool-column .ghx-swimlane-header[data-issue-key] > .ghx-heading {\n  position: sticky;\n  left: 20px;\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);\n  gap: 8px;\n  inline-size: min(100%, calc(var(--jira-flow-viewport-width, 100vw) - 40px));\n  max-inline-size: min(100%, calc(var(--jira-flow-viewport-width, 100vw) - 40px));\n}\n\n.jira-flow-clean #ghx-pool-column .ghx-swimlane-header[data-issue-key] > .ghx-heading:has(> .jira-flow-story-meta) {\n  inline-size: min(100%, calc(var(--jira-flow-viewport-width, 100vw) - 40px));\n}\n\n.jira-flow-clean #ghx-pool-column .ghx-swimlane-header[data-issue-key] > .ghx-heading > .ghx-summary {\n  grid-column: 2;\n  grid-row: 1;\n  justify-self: stretch;\n  text-align: center !important;\n  min-width: 0;\n  margin: 0;\n}\n\n.jira-flow-clean #ghx-pool-column .ghx-swimlane-header[data-issue-key] > .ghx-heading > .ghx-summary > .ghx-inner {\n  display: block;\n  width: 100%;\n  text-align: center;\n}\n\n.jira-flow-clean .ghx-heading > .ghx-heading-expander {\n  grid-column: 1;\n  grid-row: 1;\n  justify-self: start;\n}\n\n.jira-flow-clean .ghx-heading > .jira-flow-successor {\n  grid-column: 1;\n  grid-row: 1;\n  min-width: 0;\n  margin-left: 28px;\n}\n\n.jira-flow-clean .ghx-heading > .jira-flow-story-meta {\n  grid-column: 3;\n  grid-row: 1;\n  justify-self: end;\n}\n\n.jira-flow-clean .jira-flow-native-flag {\n  display: none !important;\n}\n\n.jira-flow-story-meta {\n  display: flex;\n  flex: 0 0 auto;\n  align-items: center;\n  gap: 6px;\n  margin-left: auto;\n  padding-left: 8px;\n  direction: ltr;\n  white-space: nowrap;\n}\n\n.jira-flow-countdown {\n  padding: 3px 6px;\n  border-radius: 4px;\n  font: 600 11px/1.35 system-ui, sans-serif;\n  background: #e9f2ff;\n  color: #0c66e4;\n}\n\n.jira-flow-countdown-urgent {\n  background: #ffeceb;\n  color: #ae2e24;\n}\n\n.jira-flow-countdown-frozen {\n  background: #d3f1df;\n  color: #216e4e;\n}\n\n.jira-flow-countdown-shake {\n  animation: jira-flow-shake 10s infinite;\n}\n\n.jira-flow-freeze-prompt {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  padding: 3px 5px 3px 7px;\n  border: 1px solid #b6c2cf;\n  border-radius: 6px;\n  background: #fff;\n  color: #172b4d;\n  font: 600 11px/1.35 system-ui, sans-serif;\n}\n\n.jira-flow-freeze-prompt button {\n  padding: 3px 5px;\n  border: 0;\n  border-radius: 4px;\n  background: #f1f2f4;\n  color: #172b4d;\n  font: inherit;\n  cursor: pointer;\n}\n\n.jira-flow-freeze-prompt button:first-of-type {\n  background: #216e4e;\n  color: #fff;\n}\n\n.jira-flow-freeze-prompt [role=\"status\"]:empty {\n  display: none;\n}\n\n.jira-flow-freeze-status {\n  color: #44546f;\n  font: 600 11px/1.35 system-ui, sans-serif;\n}\n\n.jira-flow-freeze-prompt button:focus-visible {\n  box-shadow: inset 0 0 0 2px #172b4d;\n}\n\n.jira-flow-clean .ghx-swimlane .ghx-columns > .ghx-column,\n.jira-flow-clean .ghx-swimlane .ghx-column > .ghx-parent-group.ghx-away.js-fake-parent {\n  background-color: transparent;\n}\n\n.jira-flow-clean .ghx-swimlane .ghx-column .ghx-issue[data-issue-key] {\n  border-color: #dfe4ec;\n  border-radius: 10px;\n  box-shadow: 0 1px 3px rgb(23 43 77 / 8%);\n}\n\n.jira-flow-clean .ghx-issue[data-issue-key].jira-flow-team-highlight {\n  background-color: #a9edf4 !important;\n}\n\n.jira-flow-clean .ghx-issue .ghx-key-link {\n  color: #526179;\n}\n\n.jira-flow-clean .ghx-issue .ghx-summary {\n  margin-top: 3px;\n  font-weight: 600;\n}\n\n.jira-flow-clean .ghx-issue > .ghx-card-footer {\n  align-items: center;\n  margin-top: 6px;\n}\n\n.jira-flow-clean .ghx-issue .ghx-extra-fields:not(:has(.ghx-extra-field:not(.jira-flow-empty-field))) {\n  display: none !important;\n}\n\n.jira-flow-clean .ghx-issue:has(.jira-flow-ages):not(:has(.ghx-extra-fields .ghx-extra-field:not(.jira-flow-empty-field))) > .ghx-card-footer {\n  margin-top: 0 !important;\n}\n\n.jira-flow-clean .ghx-issue > .ghx-card-footer > .ghx-avatar {\n  position: absolute;\n  top: -12px;\n  right: 8px;\n  z-index: 2;\n  flex: 0 0 36px;\n  width: 36px;\n  height: 36px;\n  margin: 0;\n}\n\n.jira-flow-clean .ghx-issue > .ghx-card-footer .ghx-avatar-img {\n  display: block;\n  width: 36px;\n  height: 36px;\n  max-width: none;\n  border-radius: 50%;\n  object-fit: cover;\n  box-shadow: 0 0 0 3px #fff;\n}\n\n.jira-flow-clean .ghx-issue[data-issue-key]:has(> .ghx-card-footer > .ghx-avatar) {\n  overflow: visible;\n  content-visibility: visible;\n  margin-top: 18px;\n}\n\n.jira-flow-clean .ghx-issue:has(> .ghx-card-footer > .ghx-avatar) .ghx-key {\n  padding-right: 34px;\n}\n\n.jira-flow-clean .ghx-issue > .ghx-card-footer:not(:has(> :not(.ghx-avatar, .ghx-type, .ghx-flags))):not(:has(.ghx-flag)) {\n  min-height: 0 !important;\n  height: 0 !important;\n  margin: 0 !important;\n  padding: 0 !important;\n}\n\n.jira-flow-clean .ghx-issue > .ghx-card-footer > .ghx-flags:not(:has(.ghx-flag)) {\n  display: none !important;\n}\n\n.jira-flow-clean .ghx-issue[data-issue-key]:has(> .jira-flow-comment-prompt) {\n  overflow: visible;\n  /* Jira's content-visibility: auto clips the button at the card edge. */\n  content-visibility: visible;\n}\n\n.ghx-issue > .jira-flow-comment-prompt {\n  position: absolute;\n  left: calc(100% + 4px);\n  top: 8px;\n  z-index: 1;\n  display: inline-grid;\n  place-items: center;\n  width: 40px;\n  height: 40px;\n  padding: 0;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  cursor: pointer;\n  font-size: 36px;\n  line-height: 1;\n  animation: jira-flow-shake 10s infinite;\n}\n\n.jira-flow-comment-prompt::before {\n  content: \"💣\";\n}\n\n.jira-flow-comment-prompt:is(:hover, :focus-visible, [aria-expanded=\"true\"]) {\n  animation: none;\n  background: #e9f2ff;\n}\n\n.jira-flow-comment-prompt:is(:hover, :focus-visible, [aria-expanded=\"true\"])::before {\n  content: \"💬\";\n}\n\n.jira-flow-comment-prompt[aria-expanded=\"false\"]:is(:hover, :focus-visible)::after {\n  content: attr(data-question);\n  position: absolute;\n  top: calc(100% + 6px);\n  left: 0;\n  width: max-content;\n  max-width: 220px;\n  padding: 6px 8px;\n  border-radius: 6px;\n  background: #172b4d;\n  color: #fff;\n  font: 500 12px/1.35 system-ui, sans-serif;\n  text-align: left;\n  white-space: normal;\n  pointer-events: none;\n}\n\n.ghx-issue:has(> .jira-flow-comment-prompt[aria-expanded=\"false\"]:is(:hover, :focus-visible)) {\n  z-index: 3;\n}\n\n@keyframes jira-flow-shake {\n  0%, 5%, 100% { transform: none; }\n  1%, 3% { transform: rotate(-12deg); }\n  2%, 4% { transform: rotate(12deg); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .jira-flow-comment-prompt,\n  .jira-flow-countdown-shake { animation: none; }\n}\n\n.jira-flow-comment-form:popover-open {\n  position: fixed;\n  inset: auto;\n  display: grid;\n  gap: 6px;\n  box-sizing: border-box;\n  width: min(250px, calc(100vw - 16px));\n  overflow: auto;\n  margin: 0;\n  padding: 10px;\n  border: 1px solid #dfe4ec;\n  border-radius: 6px;\n  background: #fff;\n  color: #172b4d;\n  box-shadow: 0 6px 18px rgb(23 43 77 / 18%);\n  font: 12px/1.35 system-ui, sans-serif;\n}\n\n.jira-flow-comment-form textarea {\n  box-sizing: border-box;\n  width: 100%;\n  min-width: 0;\n  resize: vertical;\n  font: inherit;\n}\n\n.jira-flow-comment-controls {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: end;\n  gap: 6px;\n}\n\n.jira-flow-comment-controls button {\n  padding: 4px 6px;\n  border: 0;\n  border-radius: 4px;\n  background: #0c66e4;\n  color: #fff;\n  cursor: pointer;\n  font: inherit;\n}\n\n.jira-flow-comment-controls label {\n  display: grid;\n  gap: 2px;\n}\n\n.jira-flow-comment-controls input {\n  box-sizing: border-box;\n  width: 64px;\n  appearance: auto;\n  font: inherit;\n}\n\n.jira-flow-comment-controls input::-webkit-inner-spin-button {\n  opacity: 1;\n}\n\n.jira-flow-comment-form [role=\"status\"]:empty {\n  display: none;\n}\n\n.ghx-issue .jira-flow-ages {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 4px;\n  padding: 4px 0;\n}\n\n.jira-flow-ages > span {\n  padding: 2px 6px;\n  border-radius: 4px;\n  background: #ffeceb;\n  color: #ae2e24;\n  font: 600 11px/1.4 system-ui, sans-serif;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n.jira-flow-clean #page > #header,\n.jira-flow-clean #content > #sidebar,\n.jira-flow-clean #gh > #ghx-header,\n.jira-flow-clean #ghx-controls-work {\n  display: none !important;\n}\n\n.jira-flow-clean #page > #announcement-banner:not(:has(> :not(script, style))) {\n  display: none !important;\n}\n\n.jira-flow-clean #ghx-column-headers > .ghx-column[data-id=\"5860\"],\n.jira-flow-clean .ghx-swimlane .ghx-column[data-column-id=\"5860\"] .ghx-issue[data-issue-key] {\n  opacity: 0.3;\n}\n\n.jira-flow-clean #ghx-column-headers .ghx-qty,\n.jira-flow-clean #ghx-column-headers .jxls-export-dropdown-trigger,\n.jira-flow-clean .ghx-issue > .ghx-card-footer > .ghx-type,\n.jira-flow-clean .ghx-issue > .ghx-card-footer .ghx-priority,\n.jira-flow-clean .ghx-issue .jira-flow-empty-field,\n.jira-flow-clean .ghx-swimlane-header[data-issue-key] .ghx-info > .ghx-description {\n  display: none !important;\n}\n\n#jira-flow-controls {\n  position: fixed;\n  right: 16px;\n  bottom: 16px;\n  z-index: 900;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  max-width: calc(100vw - 32px);\n}\n\n\n.jira-flow-clean:has(#jira-flow-controls > #jira-flow-release) #ghx-release {\n  position: absolute;\n  visibility: hidden;\n}\n\n#jira-flow-controls > button {\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  padding: 6px 9px;\n  border: 1px solid #b6c2cf;\n  border-radius: 999px;\n  background: #fff;\n  color: #172b4d;\n  box-shadow: 0 2px 6px rgb(9 30 66 / 16%);\n  font: 600 12px/1.4 system-ui, sans-serif;\n  cursor: pointer;\n}\n\n#jira-flow-switch::after {\n  content: \"\";\n  width: 26px;\n  height: 14px;\n  border-radius: 999px;\n  background: radial-gradient(circle at 7px 7px, #fff 4px, transparent 4.5px) #626f86;\n}\n\n#jira-flow-switch[aria-checked=\"true\"]::after {\n  background: radial-gradient(circle at 19px 7px, #fff 4px, transparent 4.5px) #0c66e4;\n}\n\n#jira-flow-controls > button:focus-visible {\n  box-shadow: 0 0 0 2px #0c66e4, 0 2px 6px rgb(9 30 66 / 16%);\n}\n\n#jira-flow-release:disabled,\n#jira-flow-create:disabled {\n  opacity: 0.5;\n  cursor: default;\n}\n\n#jira-flow-team-row {\n  display: flex;\n  min-width: 0;\n  gap: 6px;\n  overflow-x: auto;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n\n#jira-flow-team-row:empty {\n  display: none;\n}\n\n#jira-flow-team-row li {\n  flex: 0 0 auto;\n  margin: 0;\n}\n\n#jira-flow-team-row li > button {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 2px 8px 2px 3px;\n  border: 1px solid #b6c2cf;\n  border-radius: 999px;\n  background: #fff;\n  color: #172b4d;\n  font: 600 12px/1.4 system-ui, sans-serif;\n  white-space: nowrap;\n  cursor: pointer;\n}\n\n#jira-flow-team-row li > button:is(:hover, :focus-visible, [aria-pressed=\"true\"]) {\n  box-shadow: inset 0 0 0 1px #0c66e4;\n}\n\n#jira-flow-team-row .jira-flow-team-idle > button {\n  color: #991b1b;\n  background: #ffe1de;\n  border-color: #dc2626;\n  animation: jira-flow-team-alert 10s infinite;\n}\n\n#jira-flow-team-row .jira-flow-team-warning {\n  display: inline-flex;\n  align-items: center;\n  gap: 3px;\n  padding: 2px 6px;\n  border-radius: 999px;\n  background: #b91c1c;\n  color: #fff;\n  font-size: 11px;\n  font-weight: 700;\n}\n\n@keyframes jira-flow-team-alert {\n  0%, 8%, 100% { filter: brightness(1); }\n  4% { filter: brightness(1.2); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  #jira-flow-team-row .jira-flow-team-idle > button { animation: none; }\n}\n\n.jira-flow-team-avatar {\n  position: relative;\n  display: grid;\n  place-items: center;\n  width: 28px;\n  height: 28px;\n  overflow: hidden;\n  border-radius: 50%;\n  background: #f1f2f4;\n  color: #44546f;\n  font-weight: 600;\n}\n\n.jira-flow-team-avatar > img {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n.jira-flow-clean .ghx-swimlane-header[data-issue-key] > .ghx-heading > :is(.ghx-swimlane-avatar, .ghx-parent-key, .ghx-info) {\n  display: none !important;\n}\n\n.jira-flow-successor {\n  display: inline-flex;\n  align-items: center;\n  flex: 0 0 auto;\n  gap: 6px;\n  margin-left: 12px;\n  font: 500 12px/1.4 system-ui, sans-serif;\n  white-space: nowrap;\n}\n\n.jira-flow-successor img {\n  width: 28px;\n  height: 28px;\n  border-radius: 50%;\n  object-fit: cover;\n}\n\n#tizbin-dark-toggle[aria-checked=\"true\"] {\n  box-shadow: inset 0 0 0 2px #b8b8bc;\n}\n\n.tizbin-dark {\n  color-scheme: dark;\n}\n\n.tizbin-dark :is(body, #page, #content, #main, #gh, #ghx-content-main, #ghx-pool-column, #ghx-pool, #ghx-column-headers) {\n  background-color: #1e1e1e !important;\n  color: #f2f2f2;\n}\n\n.tizbin-dark #ghx-pool-column .ghx-swimlane-header {\n  background-color: #2d2d30 !important;\n  color: #f2f2f2;\n}\n\n.tizbin-dark #ghx-column-headers > .ghx-column {\n  background-color: #1e1e1e !important;\n  border-color: #3e3e42 !important;\n}\n\n.tizbin-dark #ghx-column-headers :is(.ghx-column-header-content, .ghx-column-header-left, .ghx-column-title, .ghx-limits, .ghx-controls) {\n  background-color: transparent !important;\n  border-color: #3e3e42 !important;\n}\n\n.tizbin-dark #ghx-pool-column .ghx-swimlane-header:has(.jira-flow-countdown-urgent) {\n  background-color: #4c2028 !important;\n}\n\n.tizbin-dark #ghx-pool-column .ghx-swimlane-header:has(.jira-flow-countdown-frozen) {\n  background-color: #163d32 !important;\n}\n\n.tizbin-dark #ghx-pool-column .ghx-issue[data-issue-key],\n.tizbin-dark #jira-flow-controls > button,\n.tizbin-dark #jira-flow-team-row li > button,\n.tizbin-dark .jira-flow-freeze-prompt,\n.tizbin-dark .jira-flow-comment-form:popover-open {\n  background-color: #242424 !important;\n  border-color: #3e3e42;\n  color: #f2f2f2;\n}\n\n.tizbin-dark #ghx-pool-column .ghx-issue[data-issue-key].jira-flow-team-highlight {\n  background-color: #164e63 !important;\n}\n\n.tizbin-dark :is(.ghx-summary, .ghx-summary .ghx-inner, .jira-flow-successor) {\n  color: #f2f2f2 !important;\n}\n\n.tizbin-dark :is(.ghx-column-title, .ghx-key-link, .jira-flow-freeze-status) {\n  color: #b8b8bc !important;\n}\n\n.tizbin-dark .ghx-swimlane + .ghx-swimlane > .ghx-swimlane-header {\n  border-color: #3e3e42;\n}\n\n.tizbin-dark :is(.jira-flow-ages > span, .jira-flow-countdown-urgent),\n.tizbin-dark #jira-flow-team-row .jira-flow-team-idle > button {\n  background: #4c2028;\n  color: #fca5a5;\n}\n\n.tizbin-dark .jira-flow-countdown:not(.jira-flow-countdown-urgent, .jira-flow-countdown-frozen) {\n  background: #2d2d30;\n  color: #f2f2f2;\n}\n\n.tizbin-dark .jira-flow-countdown-frozen {\n  background: #163d32;\n  color: #86efac;\n}\n\n.tizbin-dark .ghx-issue > .ghx-card-footer .ghx-avatar-img {\n  box-shadow: 0 0 0 3px #242424;\n}\n\n.tizbin-dark .jira-flow-comment-form :is(textarea, input),\n.tizbin-dark .jira-flow-freeze-prompt button:last-of-type {\n  background: #1e1e1e;\n  border-color: #3e3e42;\n  color: #f2f2f2;\n}\n.jira-flow-clean #ghx-column-header-group {\n  background-color: #fff !important;\n  height: 42px !important;\n  min-height: 42px !important;\n}\n\n.tizbin-dark #ghx-column-header-group {\n  background-color: #1e1e1e !important;\n}\n\n.jira-flow-clean #gh #ghx-column-headers {\n  height: 42px !important;\n  min-height: 42px !important;\n}\n\n.jira-flow-clean #gh #ghx-column-headers > .ghx-column {\n  box-sizing: border-box;\n  height: 42px !important;\n  min-height: 42px !important;\n  padding: 11px 0 11px 9px;\n  border-bottom: 0 !important;\n}\n\n\n/* Jira renders transition targets separately from the issue-card surfaces. */\n.tizbin-dark .ghx-zone-cell,\n.tizbin-dark #ghx-pool-column :is(.ghx-sortable-placeholder, .ghx-issue.ui-sortable-placeholder) {\n  background: #2d2d30 !important;\n  border-color: #68686e !important;\n  box-shadow: none !important;\n}\n\n.tizbin-dark .ghx-zone-cell h2 {\n  color: #b8b8bc !important;\n}\n\n.tizbin-dark .ghx-zone-row.ghx-target-hover .ghx-zone-cell {\n  background: #3a3a3d !important;\n  border-color: #b8b8bc !important;\n}\n\n.tizbin-dark .ghx-zone-row.ghx-target-hover .ghx-zone-cell h2 {\n  color: #f2f2f2 !important;\n}\n\n\n/* AUI flags are Jira's transient status-change and notification toasts. */\n.tizbin-dark .aui-flag .aui-message {\n  --aui-message-icolor: #b8b8bc;\n  --aui-focus: #b8b8bc;\n  background: #242424 !important;\n  color: #f2f2f2 !important;\n  border: 1px solid #3e3e42 !important;\n  box-shadow: 0 8px 24px #0006 !important;\n}\n\n.tizbin-dark .aui-flag :is(.aui-message-success, .aui-message-confirmation) {\n  --aui-message-icolor: #86efac;\n}\n\n.tizbin-dark .aui-flag .aui-message-warning {\n  --aui-message-icolor: #fcd34d;\n}\n\n.tizbin-dark .aui-flag .aui-message-error {\n  --aui-message-icolor: #fca5a5;\n}\n\n.tizbin-dark .aui-flag .aui-message-change {\n  --aui-message-icolor: #b8b8bc;\n}\n\n.tizbin-dark .aui-flag .aui-message a,\n.tizbin-dark .aui-flag .aui-close-button {\n  color: #b8b8bc !important;\n}\n\n.tizbin-dark .aui-flag .aui-message a:hover,\n.tizbin-dark .aui-flag .aui-close-button:hover {\n  color: #f2f2f2 !important;\n}\n\n.tizbin-dark .aui-flag .aui-message :is(a, button):focus-visible {\n  outline: 2px solid #b8b8bc;\n  outline-offset: 2px;\n}\n\n\n.tizbin-dark #jira-flow-team-row .jira-flow-team-idle > button {\n  background: #572029 !important;\n  border-color: #ef6464;\n  color: #fecaca;\n}\n\n\n#tizbin-schedule {\n  position: fixed;\n  left: 16px;\n  bottom: 16px;\n  z-index: 900;\n  width: max-content;\n  max-width: min(440px, calc(100vw - 32px));\n  box-sizing: border-box;\n  padding: 10px 12px;\n  border: 1px solid #b6c2cf;\n  border-radius: 12px;\n  background: #fff;\n  color: #172b4d;\n  box-shadow: 0 4px 16px #091e4226;\n  font: 12px/1.4 system-ui, sans-serif;\n  direction: ltr;\n}\n\n#tizbin-schedule.tizbin-schedule-editing { width: 440px; }\n#tizbin-schedule [hidden] { display: none !important; }\n#tizbin-schedule .tizbin-schedule-view { display: flex; align-items: center; gap: 10px; }\n#tizbin-schedule .tizbin-schedule-view > span { font-weight: 600; }\n\n#tizbin-schedule .tizbin-schedule-row {\n  display: grid;\n  grid-template-columns: 38px minmax(0, 1fr) minmax(0, 1fr);\n  gap: 8px;\n  align-items: center;\n  margin-bottom: 6px;\n}\n\n#tizbin-schedule label {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  margin: 0;\n  min-width: 0;\n  font: inherit;\n}\n\n#tizbin-schedule :is(select, button) {\n  border: 1px solid #b6c2cf;\n  border-radius: 6px;\n  background: #f7f8f9;\n  color: #172b4d;\n  padding: 3px 5px;\n  font: inherit;\n}\n\n#tizbin-schedule select { min-width: 0; width: 100%; }\n#tizbin-schedule button { cursor: pointer; }\n#tizbin-schedule :disabled { opacity: .6; cursor: default; }\n#tizbin-schedule :is(select, button):focus-visible { outline: 2px solid #0c66e4; outline-offset: 2px; }\n#tizbin-schedule .tizbin-schedule-footer { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }\n#tizbin-schedule [role=\"status\"] { display: block; margin-top: 6px; font-size: 11px; }\n#tizbin-schedule .tizbin-schedule-error { color: #ae2e24; }\nbody:has(#tizbin-schedule) #jira-flow-controls { max-width: calc(100vw - 488px); }\n\n.tizbin-dark #tizbin-schedule { background: #242424; color: #f2f2f2; border-color: #3e3e42; }\n.tizbin-dark #tizbin-schedule :is(select, button) { background: #2d2d30; color: #f2f2f2; border-color: #68686e; }\n.tizbin-dark #tizbin-schedule .tizbin-schedule-error { color: #fca5a5; }\n\n@media (max-width: 1100px) {\n  body:has(#tizbin-schedule) #jira-flow-controls { bottom: 160px; max-width: calc(100vw - 32px); }\n}\n\n\n.tizbin-dark .ghx-issue > .jira-flow-comment-prompt:is(:hover, :focus-visible, [aria-expanded=\"true\"]) {\n  background: #3a3a3d;\n}\n\n.tizbin-dark .ghx-issue > .jira-flow-comment-prompt:focus-visible {\n  outline: 2px solid #b8b8bc;\n  outline-offset: 2px;\n}\n";
 document.documentElement.append(style);
 (() => {
   const day = 24 * 60 * 60 * 1000;
@@ -26,16 +26,11 @@ document.documentElement.append(style);
     timeZone: "Asia/Tehran", year: "numeric", month: "numeric", day: "numeric"
   });
   const snoozePrefix = "jira-flow:board-471:comment-snooze:";
-  const riskDays = [1, 3, 5, 7];
   const excludedTeammates = new Set(["mohammad.zamani", "amir hossein abdollahi"]);
-  const riskRetryPrefix = "jira-flow:board-471:risk-comment-posted:";
-  const riskPromptSelector = ".jira-flow-risk-prompt";
-  const preFreezeStatuses = new Set([
-    "select for development", "selected for development", "in progress",
-    "code review", "qa", "qc", "pend", "ready to freeze", "ready to freez"
-  ]);
-  const riskResponses = new Map();
-  const postedRiskComments = new Set();
+  const freezeRetryPrefix = "jira-flow:board-471:freeze-comment-posted:";
+  const freezePromptSelector = ".jira-flow-freeze-prompt";
+  const freezeResponses = new Map();
+  const postedFreezeComments = new Set();
   const stages = new Map([["code review", "Code Review"], ["qa", "QA"], ["pend", "Pend"]]);
   const requests = new Map();
   const fittedTitles = new WeakMap();
@@ -45,7 +40,6 @@ document.documentElement.append(style);
   let activeRequests = 0;
   let enabled = savedSetting();
   let boardControls;
-  let riskLeaveNotice;
   let toggle;
   let release;
   let createTask;
@@ -576,7 +570,7 @@ document.documentElement.append(style);
 
   async function loadIssue(key, hasCard, signal) {
     const encodedKey = encodeURIComponent(key);
-    const storyFields = `${targetEndField},issuetype,subtasks,assignee`;
+    const storyFields = `${targetEndField},issuetype,assignee`;
     const query = hasCard ? `fields=created,status,${storyFields}&expand=changelog` : `fields=${storyFields}`;
     const response = await fetch(`/rest/api/2/issue/${encodedKey}?${query}`, {
       headers: { Accept: "application/json" },
@@ -584,16 +578,11 @@ document.documentElement.append(style);
     });
     if (!response.ok) return null;
     const issue = await response.json();
-    const subtasks = issue.fields?.subtasks;
     return {
       visits: hasCard ? stageVisits(issue) : null,
       targetEnd: issue.fields?.[targetEndField] ?? null,
       issueType: issue.fields?.issuetype?.name,
-      assignee: issue.fields?.assignee ?? null,
-      canFreeze: Array.isArray(subtasks) && subtasks.length > 0 && subtasks.every(subtask => {
-        const status = statusName(subtask.fields?.status?.name);
-        return Boolean(status) && !preFreezeStatuses.has(status);
-      })
+      assignee: issue.fields?.assignee ?? null
     };
   }
 
@@ -670,7 +659,7 @@ document.documentElement.append(style);
   function positionCommentForms() {
     for (const form of document.querySelectorAll(".jira-flow-comment-form:popover-open")) {
       const owner = form.parentElement;
-      const anchor = form.classList.contains("jira-flow-risk-draft")
+      const anchor = form.classList.contains("jira-flow-freeze-draft")
         ? owner?.querySelector(".jira-flow-countdown") ?? owner?.querySelector(".ghx-heading")
         : owner?.querySelector(`:scope > .${promptClass}`);
       if (!anchor) continue;
@@ -688,10 +677,10 @@ document.documentElement.append(style);
     }
   }
 
-  function openCommentForm(owner, button, key, risk) {
-    let commentPosted = Boolean(risk && riskCommentPosted(risk));
+  function openCommentForm(owner, button, key, freeze) {
+    let commentPosted = Boolean(freeze && freezeCommentPosted(freeze));
     const form = document.createElement("form");
-    form.className = risk ? "jira-flow-comment-form jira-flow-risk-draft" : "jira-flow-comment-form";
+    form.className = freeze ? "jira-flow-comment-form jira-flow-freeze-draft" : "jira-flow-comment-form";
     form.setAttribute("popover", "manual");
     form.setAttribute("aria-label", `Comment on ${key}`);
     const input = document.createElement("textarea");
@@ -699,7 +688,7 @@ document.documentElement.append(style);
     input.readOnly = commentPosted;
     input.rows = 3;
     input.placeholder = commentPosted ? "Comment posted. Save the shared response." :
-      risk ? "Describe the risk and mention the PM…" : button.dataset.question;
+      freeze ? "Why isn’t it frozen? Comment the reason…" : button.dataset.question;
     input.setAttribute("aria-label", "Jira comment");
     const controls = document.createElement("div");
     controls.className = "jira-flow-comment-controls";
@@ -708,7 +697,7 @@ document.documentElement.append(style);
     submit.textContent = commentPosted ? "Save response" : "Post comment";
     controls.append(submit);
     let days;
-    if (risk) {
+    if (freeze) {
       const cancel = document.createElement("button");
       cancel.type = "button";
       cancel.textContent = "Cancel";
@@ -766,9 +755,11 @@ document.documentElement.append(style);
       status.textContent = commentPosted ? "Saving response…" : "Posting…";
       try {
         if (!commentPosted) {
-          if (risk && await getRiskResponse(risk)) {
+          if (freeze && await getFreezeResponse(freeze) === "yes") {
             form.remove();
-            risk.refreshAt = 0;
+            freeze.answer = "yes";
+            freeze.version++;
+            freeze.refreshAt = Date.now() + 30_000;
             scheduleRefresh();
             return;
           }
@@ -780,14 +771,14 @@ document.documentElement.append(style);
             signal: AbortSignal.timeout(15_000)
           });
           if (response.status !== 201) throw new Error("Comment was not confirmed");
-          if (risk) {
+          if (freeze) {
             commentPosted = true;
-            setRiskCommentPosted(risk, true);
+            setFreezeCommentPosted(freeze, true);
           }
         }
-        if (risk) {
-          await saveRiskResponse(risk, "notified");
-          setRiskCommentPosted(risk, false);
+        if (freeze) {
+          await saveFreezeResponse(freeze, "no");
+          setFreezeCommentPosted(freeze, false);
         }
         if (days) saveSnooze(key, duration);
         form.remove();
@@ -855,7 +846,7 @@ document.documentElement.append(style);
     const target = /^\d{4}-\d{2}-\d{2}$/.test(issue?.targetEnd ?? "") ? Date.parse(issue.targetEnd) : NaN;
     if (!Number.isFinite(target)) return [2, 0];
     const overdue = daysRemaining(target, now) < 0;
-    if (overdue && statusName(issue?.issueType) === "story" && issue.canFreeze) return [3, target];
+    if (overdue && confirmedFreeze(header.dataset.issueKey, issue.targetEnd)) return [3, target];
     return [overdue ? 0 : 1, target];
   }
 
@@ -885,26 +876,26 @@ document.documentElement.append(style);
     }
   }
 
-  function riskCommentPosted(risk) {
+  function freezeCommentPosted(freeze) {
     try {
-      return postedRiskComments.has(risk.url) || localStorage.getItem(riskRetryPrefix + risk.url) === "true";
+      return postedFreezeComments.has(freeze.url) || localStorage.getItem(freezeRetryPrefix + freeze.url) === "true";
     } catch {
-      return postedRiskComments.has(risk.url);
+      return postedFreezeComments.has(freeze.url);
     }
   }
 
-  function setRiskCommentPosted(risk, posted) {
-    if (posted) postedRiskComments.add(risk.url);
-    else postedRiskComments.delete(risk.url);
+  function setFreezeCommentPosted(freeze, posted) {
+    if (posted) postedFreezeComments.add(freeze.url);
+    else postedFreezeComments.delete(freeze.url);
     try {
-      if (posted) localStorage.setItem(riskRetryPrefix + risk.url, "true");
-      else localStorage.removeItem(riskRetryPrefix + risk.url);
+      if (posted) localStorage.setItem(freezeRetryPrefix + freeze.url, "true");
+      else localStorage.removeItem(freezeRetryPrefix + freeze.url);
     } catch {
       // Retain the retry marker in this tab when browser storage is unavailable.
     }
   }
 
-  async function getRiskResponse(state) {
+  async function getFreezeResponse(state) {
     const response = await fetch(state.url, {
       cache: "no-store",
       headers: { Accept: "application/json" },
@@ -912,17 +903,21 @@ document.documentElement.append(style);
       signal: AbortSignal.timeout(10_000)
     });
     if (response.status === 404) return null;
-    if (!response.ok) throw new Error("Jira risk response unavailable");
+    if (!response.ok) throw new Error("Jira freeze response unavailable");
     const { value } = await response.json();
-    if (value?.response === "no" || value?.response === "notified") return value.response;
-    throw new Error("Jira returned an unrecognized risk response");
+    if (value?.response === "yes" || value?.response === "no") return value.response;
+    throw new Error("Jira returned an unrecognized freeze response");
   }
 
-  async function saveRiskResponse(state, answer) {
-    if (state.saving) throw new Error("Risk response is already being saved");
+  async function saveFreezeResponse(state, answer) {
+    if (state.saving) throw new Error("Freeze response is already being saved");
     state.saving = true;
     state.version++;
     try {
+      if (answer === "no" && await getFreezeResponse(state) === "yes") {
+        state.answer = "yes";
+        return;
+      }
       const response = await fetch(state.url, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -935,20 +930,20 @@ document.documentElement.append(style);
       state.refreshAt = Date.now() + 30_000;
     } finally {
       state.saving = false;
+      state.refreshAt = Date.now() + 30_000;
       scheduleRefresh();
     }
   }
 
-  function riskState(issueKey, targetEnd, remaining, now) {
-    const milestone = riskDays.find(days => remaining <= days);
-    if (milestone === undefined) return null;
-    const url = `/rest/api/2/issue/${encodeURIComponent(issueKey)}/properties/jira-flow.risk.v1.${targetEnd}.${milestone}`;
-    if (!riskResponses.has(url)) riskResponses.set(url, { url, milestone, refreshAt: 0, version: 0 });
-    const state = riskResponses.get(url);
+  function freezeState(issueKey, targetEnd, remaining, now) {
+    if (remaining >= 0) return null;
+    const url = freezePropertyUrl(issueKey, targetEnd);
+    if (!freezeResponses.has(url)) freezeResponses.set(url, { url, refreshAt: 0, version: 0 });
+    const state = freezeResponses.get(url);
     if (!state.loading && !state.saving && now >= state.refreshAt) {
       const version = state.version;
       state.loading = true;
-      void getRiskResponse(state).then(answer => {
+      void getFreezeResponse(state).then(answer => {
         if (state.version === version) {
           state.answer = answer;
           state.error = false;
@@ -964,44 +959,20 @@ document.documentElement.append(style);
     return state;
   }
 
-  function confirmLeavingWithRisks(event) {
-    if (!unansweredRiskCount()) return;
-    event.preventDefault();
-    event.returnValue = true;
+  function freezePropertyUrl(issueKey, targetEnd) {
+    return `/rest/api/2/issue/${encodeURIComponent(issueKey)}/properties/tizbin.freeze.v1.${targetEnd}`;
   }
 
-  function unansweredRiskCount() {
-    if (!enabled || !isTargetBoard()) return 0;
-    const stories = new Set();
-    for (const prompt of document.querySelectorAll(`.ghx-swimlane-header[data-issue-key] ${riskPromptSelector}`)) {
-      stories.add(prompt.closest(".ghx-swimlane-header").dataset.issueKey);
-    }
-    return stories.size;
+  function confirmedFreeze(issueKey, targetEnd) {
+    return freezeResponses.get(freezePropertyUrl(issueKey, targetEnd))?.answer === "yes";
   }
 
-  function updateRiskLeaveWarning() {
-    const count = unansweredRiskCount();
-    if (!count) {
-      riskLeaveNotice?.remove();
-      riskLeaveNotice = undefined;
-      return;
-    }
-    if (!riskLeaveNotice?.isConnected) {
-      riskLeaveNotice = document.createElement("span");
-      riskLeaveNotice.id = "jira-flow-unchecked-risks";
-      riskLeaveNotice.setAttribute("role", "status");
-      document.body.append(riskLeaveNotice);
-    }
-    const notice = `You haven’t checked risks for ${count} ${count === 1 ? "story" : "stories"}.`;
-    if (riskLeaveNotice.textContent !== notice) riskLeaveNotice.textContent = notice;
-  }
-
-  function renderRiskPrompt(header, row, targetEnd, remaining, now) {
+  function renderFreezePrompt(header, row, targetEnd, remaining, now) {
     const issueKey = header.dataset.issueKey;
-    const state = riskState(issueKey, targetEnd, remaining, now);
-    const previous = row.querySelector(riskPromptSelector);
-    const indicator = row.querySelector(".jira-flow-risk-status");
-    if (!state || state.answer) {
+    const state = freezeState(issueKey, targetEnd, remaining, now);
+    const previous = row.querySelector(freezePromptSelector);
+    const indicator = row.querySelector(".jira-flow-freeze-status");
+    if (!state || state.answer === "yes") {
       previous?.remove();
       indicator?.remove();
       return;
@@ -1011,34 +982,37 @@ document.documentElement.append(style);
       previous?.remove();
       const message = indicator ?? document.createElement("span");
       if (!indicator) {
-        message.className = "jira-flow-risk-status";
+        message.className = "jira-flow-freeze-status";
         row.append(message);
       }
       if (message.textContent !== statusText) message.textContent = statusText;
       return;
     }
     indicator?.remove();
-    if (previous?.dataset.riskUrl === state.url) return;
+    if (previous?.dataset.freezeUrl === state.url && previous.dataset.freezeAnswer === String(state.answer)) return;
     previous?.remove();
 
     const prompt = document.createElement("span");
-    prompt.className = "jira-flow-risk-prompt";
-    prompt.dataset.riskUrl = state.url;
+    prompt.className = "jira-flow-freeze-prompt";
+    prompt.dataset.freezeUrl = state.url;
+    prompt.dataset.freezeAnswer = String(state.answer);
     prompt.setAttribute("role", "group");
-    prompt.setAttribute("aria-label", "Any Risks?");
+    prompt.setAttribute("aria-label", "Freezed?");
     const question = document.createElement("span");
-    question.textContent = "Any Risks?";
+    question.textContent = "Freezed?";
     prompt.append(question);
     const feedback = document.createElement("span");
     feedback.setAttribute("role", "status");
-    for (const action of ["No", "Notify PM"]) {
+    feedback.textContent = state.answer === "no" ? "Reason posted" : "";
+    for (const action of ["Yes", "No"]) {
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = action;
+      if (action === "No") { button.title = "Comment the reason"; button.setAttribute("aria-label", "No — Comment the reason"); }
       button.addEventListener("click", async () => {
         if (state.saving || posting.has(issueKey)) return;
-        if (action === "Notify PM") {
-          const draft = header.querySelector(":scope > .jira-flow-risk-draft");
+        if (action === "No") {
+          const draft = header.querySelector(":scope > .jira-flow-freeze-draft");
           if (draft) draft.querySelector("textarea")?.focus({ preventScroll: true });
           else openCommentForm(header, null, issueKey, state);
           return;
@@ -1046,9 +1020,8 @@ document.documentElement.append(style);
         button.disabled = true;
         feedback.textContent = "";
         try {
-          await saveRiskResponse(state, "no");
+          await saveFreezeResponse(state, "yes");
           prompt.remove();
-          updateRiskLeaveWarning();
         } catch {
           feedback.textContent = "Couldn’t save. Try again.";
           button.disabled = false;
@@ -1115,11 +1088,11 @@ document.documentElement.append(style);
       return;
     }
     const remaining = daysRemaining(timestamp, now);
-    const frozen = remaining < 0 && statusName(issue?.issueType) === "story" && issue.canFreeze;
-    const countdown = frozen ? "Freezed!" :
+    const frozen = remaining < 0 && confirmedFreeze(header.dataset.issueKey, targetEnd);
+    const countdown = frozen ? "Freeze" :
       `${Math.abs(remaining)} ${Math.abs(remaining) === 1 ? "day" : "days"} ${remaining < 0 ? "overdue" : "remaining"}`;
     if (previous?.dataset.countdown === countdown && previous.dataset.targetEnd === targetEnd) {
-      renderRiskPrompt(header, previous, targetEnd, remaining, now);
+      renderFreezePrompt(header, previous, targetEnd, remaining, now);
       return;
     }
 
@@ -1134,7 +1107,7 @@ document.documentElement.append(style);
     badge.classList.toggle("jira-flow-countdown-shake", remaining >= 0 && remaining < 5);
     badge.textContent = countdown;
     row.replaceChildren(badge);
-    renderRiskPrompt(header, row, targetEnd, remaining, now);
+    renderFreezePrompt(header, row, targetEnd, remaining, now);
     if (!previous) heading.append(row);
   }
 
@@ -1148,7 +1121,7 @@ document.documentElement.append(style);
       if (requests.get(key) === entry) {
         Object.assign(entry, {
           pending: false, controller: null, visits: issue?.visits ?? null,
-          targetEnd: issue?.targetEnd ?? null, issueType: issue?.issueType, canFreeze: issue?.canFreeze,
+          targetEnd: issue?.targetEnd ?? null, issueType: issue?.issueType,
           assignee: issue?.assignee,
           expires: Date.now() + refreshAfter
         });
@@ -1221,7 +1194,6 @@ document.documentElement.append(style);
       window.dispatchEvent(new Event("resize"));
     }
     if (!active) {
-      updateRiskLeaveWarning();
       sortSwimlanes(false, Date.now());
       document.getElementById("ghx-pool-column")?.classList.remove(compactClass);
       for (const request of requests.values()) request.controller?.abort();
@@ -1306,9 +1278,6 @@ document.documentElement.append(style);
   }
 
   new MutationObserver(records => {
-    if (records.some(record => record.type === "childList" &&
-        [...record.addedNodes, ...record.removedNodes].some(node => node.nodeType === 1 &&
-          (node.matches(riskPromptSelector) || node.querySelector(riskPromptSelector))))) updateRiskLeaveWarning();
     if (records.some(record => record.attributeName !== "class" ||
         record.target.matches(".ghx-swimlane-header[data-issue-key]"))) scheduleRefresh();
   }).observe(document.body, {
@@ -1319,7 +1288,6 @@ document.documentElement.append(style);
     attributeFilter: ["data-issue-key", "data-column-id", "disabled", "aria-disabled", "class"]
   });
   window.addEventListener("hashchange", scheduleRefresh);
-  window.addEventListener("beforeunload", confirmLeavingWithRisks);
   window.addEventListener("popstate", scheduleRefresh);
   window.addEventListener("scroll", positionCommentForms, { capture: true, passive: true });
   window.addEventListener("resize", positionCommentForms);
@@ -1336,5 +1304,5 @@ document.documentElement.append(style);
   refresh();
 })();
 
-document.documentElement.dataset.tizbinBuild = "8";
+document.documentElement.dataset.tizbinBuild = "9";
 })();
