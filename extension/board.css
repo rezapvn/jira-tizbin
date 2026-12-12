@@ -1,0 +1,704 @@
+.jira-flow-clean #gh #ghx-work #ghx-pool-column.jira-flow-compact :is(#ghx-column-headers, .ghx-columns, .ghx-zone-overlay-table) {
+  grid-template-columns: var(--jira-flow-tracks);
+  min-width: var(--jira-flow-min-grid-width);
+}
+
+.jira-flow-clean #gh #ghx-work #ghx-pool-column.jira-flow-compact :is(#ghx-column-headers, .ghx-columns, .ghx-zone-overlay-table) > :is(.ghx-column, .ghx-zone-overlay-column) {
+  min-width: 0;
+}
+
+.jira-flow-clean #ghx-pool-column.jira-flow-compact .ghx-swimlane {
+  min-width: var(--jira-flow-min-grid-width);
+}
+
+.jira-flow-clean #gh #ghx-work #ghx-pool-column.jira-flow-compact .ghx-column.jira-flow-prompt-column {
+  padding-right: var(--jira-flow-prompt-gutter);
+}
+
+.jira-flow-clean .ghx-swimlane .ghx-column > .ghx-show-old {
+  display: none !important;
+}
+
+.jira-flow-clean #ghx-pool-column.jira-flow-compact #ghx-column-headers .ghx-column-header-left {
+  min-width: 0;
+}
+
+.jira-flow-clean #ghx-pool-column.jira-flow-compact #ghx-column-headers .ghx-column-title {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.jira-flow-clean #ghx-pool-column.jira-flow-compact #ghx-column-headers .ghx-column-title[style*="--jira-flow-title-size:"] {
+  font-size: var(--jira-flow-title-size);
+}
+
+.jira-flow-clean .ghx-swimlane + .ghx-swimlane > .ghx-swimlane-header {
+  border-block-start: 1px solid #b6c4d5;
+}
+
+.jira-flow-clean #ghx-pool-column .ghx-swimlane-header {
+  background-color: #e9f2ff !important;
+  z-index: 10;
+  top: 42px !important;
+}
+
+.jira-flow-clean #ghx-pool-column .ghx-swimlane > .ghx-columns {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+}
+
+.jira-flow-clean #ghx-pool-column .ghx-swimlane-header:has(.jira-flow-countdown-urgent) {
+  background-color: #ffeceb !important;
+}
+
+.jira-flow-clean #ghx-pool-column .ghx-swimlane-header:has(.jira-flow-countdown-frozen) {
+  background-color: #d3f1df !important;
+}
+
+.jira-flow-clean #ghx-pool-column .ghx-swimlane-header[data-issue-key] {
+  /* Clip the header without creating a nearer scroll container for its sticky contents. */
+  overflow: clip;
+}
+
+.jira-flow-clean #ghx-pool-column .ghx-swimlane-header[data-issue-key] > .ghx-heading {
+  position: sticky;
+  left: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  inline-size: min(100%, calc(var(--jira-flow-viewport-width, 100vw) - 40px));
+  max-inline-size: min(100%, calc(var(--jira-flow-viewport-width, 100vw) - 40px));
+}
+
+.jira-flow-clean #ghx-pool-column .ghx-swimlane-header[data-issue-key] > .ghx-heading:has(> .jira-flow-story-meta) {
+  inline-size: min(100%, calc(var(--jira-flow-viewport-width, 100vw) - 40px));
+}
+
+.jira-flow-clean #ghx-pool-column .ghx-swimlane-header[data-issue-key] > .ghx-heading > .ghx-summary {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: stretch;
+  text-align: center !important;
+  min-width: 0;
+  margin: 0;
+}
+
+.jira-flow-clean #ghx-pool-column .ghx-swimlane-header[data-issue-key] > .ghx-heading > .ghx-summary > .ghx-inner {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+
+.jira-flow-clean .ghx-heading > .ghx-heading-expander {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+}
+
+.jira-flow-clean .ghx-heading > .jira-flow-successor {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  margin-left: 28px;
+}
+
+.jira-flow-clean .ghx-heading > .jira-flow-story-meta {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+}
+
+.jira-flow-clean .jira-flow-native-flag {
+  display: none !important;
+}
+
+.jira-flow-story-meta {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding-left: 8px;
+  direction: ltr;
+  white-space: nowrap;
+}
+
+.jira-flow-countdown {
+  padding: 3px 6px;
+  border-radius: 4px;
+  font: 600 11px/1.35 system-ui, sans-serif;
+  background: #e9f2ff;
+  color: #0c66e4;
+}
+
+.jira-flow-countdown-urgent {
+  background: #ffeceb;
+  color: #ae2e24;
+}
+
+.jira-flow-countdown-frozen {
+  background: #d3f1df;
+  color: #216e4e;
+}
+
+.jira-flow-countdown-shake {
+  animation: jira-flow-shake 10s infinite;
+}
+
+.jira-flow-risk-prompt {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 5px 3px 7px;
+  border: 1px solid #b6c2cf;
+  border-radius: 6px;
+  background: #fff;
+  color: #172b4d;
+  font: 600 11px/1.35 system-ui, sans-serif;
+}
+
+.jira-flow-risk-prompt button {
+  padding: 3px 5px;
+  border: 0;
+  border-radius: 4px;
+  background: #f1f2f4;
+  color: #172b4d;
+  font: inherit;
+  cursor: pointer;
+}
+
+.jira-flow-risk-prompt button:last-of-type {
+  background: #0c66e4;
+  color: #fff;
+}
+
+.jira-flow-risk-prompt [role="status"]:empty {
+  display: none;
+}
+
+.jira-flow-risk-status {
+  color: #44546f;
+  font: 600 11px/1.35 system-ui, sans-serif;
+}
+
+.jira-flow-risk-prompt button:focus-visible {
+  box-shadow: inset 0 0 0 2px #172b4d;
+}
+
+.jira-flow-clean .ghx-swimlane .ghx-columns > .ghx-column,
+.jira-flow-clean .ghx-swimlane .ghx-column > .ghx-parent-group.ghx-away.js-fake-parent {
+  background-color: transparent;
+}
+
+.jira-flow-clean .ghx-swimlane .ghx-column .ghx-issue[data-issue-key] {
+  border-color: #dfe4ec;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgb(23 43 77 / 8%);
+}
+
+.jira-flow-clean .ghx-issue[data-issue-key].jira-flow-team-highlight {
+  background-color: #a9edf4 !important;
+}
+
+.jira-flow-clean .ghx-issue .ghx-key-link {
+  color: #526179;
+}
+
+.jira-flow-clean .ghx-issue .ghx-summary {
+  margin-top: 3px;
+  font-weight: 600;
+}
+
+.jira-flow-clean .ghx-issue > .ghx-card-footer {
+  align-items: center;
+  margin-top: 6px;
+}
+
+.jira-flow-clean .ghx-issue .ghx-extra-fields:not(:has(.ghx-extra-field:not(.jira-flow-empty-field))) {
+  display: none !important;
+}
+
+.jira-flow-clean .ghx-issue:has(.jira-flow-ages):not(:has(.ghx-extra-fields .ghx-extra-field:not(.jira-flow-empty-field))) > .ghx-card-footer {
+  margin-top: 0 !important;
+}
+
+.jira-flow-clean .ghx-issue > .ghx-card-footer > .ghx-avatar {
+  position: absolute;
+  top: -12px;
+  right: 8px;
+  z-index: 2;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+}
+
+.jira-flow-clean .ghx-issue > .ghx-card-footer .ghx-avatar-img {
+  display: block;
+  width: 36px;
+  height: 36px;
+  max-width: none;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 3px #fff;
+}
+
+.jira-flow-clean .ghx-issue[data-issue-key]:has(> .ghx-card-footer > .ghx-avatar) {
+  overflow: visible;
+  content-visibility: visible;
+  margin-top: 18px;
+}
+
+.jira-flow-clean .ghx-issue:has(> .ghx-card-footer > .ghx-avatar) .ghx-key {
+  padding-right: 34px;
+}
+
+.jira-flow-clean .ghx-issue > .ghx-card-footer:not(:has(> :not(.ghx-avatar, .ghx-type, .ghx-flags))):not(:has(.ghx-flag)) {
+  min-height: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.jira-flow-clean .ghx-issue > .ghx-card-footer > .ghx-flags:not(:has(.ghx-flag)) {
+  display: none !important;
+}
+
+.jira-flow-clean .ghx-issue[data-issue-key]:has(> .jira-flow-comment-prompt) {
+  overflow: visible;
+  /* Jira's content-visibility: auto clips the button at the card edge. */
+  content-visibility: visible;
+}
+
+.ghx-issue > .jira-flow-comment-prompt {
+  position: absolute;
+  left: calc(100% + 4px);
+  top: 8px;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 36px;
+  line-height: 1;
+  animation: jira-flow-shake 10s infinite;
+}
+
+.jira-flow-comment-prompt::before {
+  content: "💣";
+}
+
+.jira-flow-comment-prompt:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  animation: none;
+  background: #e9f2ff;
+}
+
+.jira-flow-comment-prompt:is(:hover, :focus-visible, [aria-expanded="true"])::before {
+  content: "💬";
+}
+
+.jira-flow-comment-prompt[aria-expanded="false"]:is(:hover, :focus-visible)::after {
+  content: attr(data-question);
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: max-content;
+  max-width: 220px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #172b4d;
+  color: #fff;
+  font: 500 12px/1.35 system-ui, sans-serif;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+}
+
+.ghx-issue:has(> .jira-flow-comment-prompt[aria-expanded="false"]:is(:hover, :focus-visible)) {
+  z-index: 3;
+}
+
+@keyframes jira-flow-shake {
+  0%, 5%, 100% { transform: none; }
+  1%, 3% { transform: rotate(-12deg); }
+  2%, 4% { transform: rotate(12deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jira-flow-comment-prompt,
+  .jira-flow-countdown-shake { animation: none; }
+}
+
+.jira-flow-comment-form:popover-open {
+  position: fixed;
+  inset: auto;
+  display: grid;
+  gap: 6px;
+  box-sizing: border-box;
+  width: min(250px, calc(100vw - 16px));
+  overflow: auto;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid #dfe4ec;
+  border-radius: 6px;
+  background: #fff;
+  color: #172b4d;
+  box-shadow: 0 6px 18px rgb(23 43 77 / 18%);
+  font: 12px/1.35 system-ui, sans-serif;
+}
+
+.jira-flow-comment-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  resize: vertical;
+  font: inherit;
+}
+
+.jira-flow-comment-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 6px;
+}
+
+.jira-flow-comment-controls button {
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: #0c66e4;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+}
+
+.jira-flow-comment-controls label {
+  display: grid;
+  gap: 2px;
+}
+
+.jira-flow-comment-controls input {
+  box-sizing: border-box;
+  width: 64px;
+  appearance: auto;
+  font: inherit;
+}
+
+.jira-flow-comment-controls input::-webkit-inner-spin-button {
+  opacity: 1;
+}
+
+.jira-flow-comment-form [role="status"]:empty {
+  display: none;
+}
+
+.ghx-issue .jira-flow-ages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px 0;
+}
+
+.jira-flow-ages > span {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #ffeceb;
+  color: #ae2e24;
+  font: 600 11px/1.4 system-ui, sans-serif;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.jira-flow-clean #page > #header,
+.jira-flow-clean #content > #sidebar,
+.jira-flow-clean #gh > #ghx-header,
+.jira-flow-clean #ghx-controls-work {
+  display: none !important;
+}
+
+.jira-flow-clean #page > #announcement-banner:not(:has(> :not(script, style))) {
+  display: none !important;
+}
+
+.jira-flow-clean #ghx-column-headers > .ghx-column[data-id="5860"],
+.jira-flow-clean .ghx-swimlane .ghx-column[data-column-id="5860"] .ghx-issue[data-issue-key] {
+  opacity: 0.3;
+}
+
+.jira-flow-clean #ghx-column-headers .ghx-qty,
+.jira-flow-clean #ghx-column-headers .jxls-export-dropdown-trigger,
+.jira-flow-clean .ghx-issue > .ghx-card-footer > .ghx-type,
+.jira-flow-clean .ghx-issue > .ghx-card-footer .ghx-priority,
+.jira-flow-clean .ghx-issue .jira-flow-empty-field,
+.jira-flow-clean .ghx-swimlane-header[data-issue-key] .ghx-info > .ghx-description {
+  display: none !important;
+}
+
+#jira-flow-controls {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+}
+
+#jira-flow-unchecked-risks {
+  position: fixed;
+  right: 16px;
+  bottom: 56px;
+  z-index: 901;
+  max-width: calc(100vw - 32px);
+  width: max-content;
+  padding: 5px 9px;
+  border: 1px solid #f5cd47;
+  border-radius: 6px;
+  background: #fff7d6;
+  color: #533f04;
+  font: 600 12px/1.4 system-ui, sans-serif;
+}
+
+.jira-flow-clean:has(#jira-flow-controls > #jira-flow-release) #ghx-release {
+  position: absolute;
+  visibility: hidden;
+}
+
+#jira-flow-controls > button {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  border: 1px solid #b6c2cf;
+  border-radius: 999px;
+  background: #fff;
+  color: #172b4d;
+  box-shadow: 0 2px 6px rgb(9 30 66 / 16%);
+  font: 600 12px/1.4 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+#jira-flow-switch::after {
+  content: "";
+  width: 26px;
+  height: 14px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 7px 7px, #fff 4px, transparent 4.5px) #626f86;
+}
+
+#jira-flow-switch[aria-checked="true"]::after {
+  background: radial-gradient(circle at 19px 7px, #fff 4px, transparent 4.5px) #0c66e4;
+}
+
+#jira-flow-controls > button:focus-visible {
+  box-shadow: 0 0 0 2px #0c66e4, 0 2px 6px rgb(9 30 66 / 16%);
+}
+
+#jira-flow-release:disabled,
+#jira-flow-create:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+#jira-flow-team-row {
+  display: flex;
+  min-width: 0;
+  gap: 6px;
+  overflow-x: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#jira-flow-team-row:empty {
+  display: none;
+}
+
+#jira-flow-team-row li {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+#jira-flow-team-row li > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px 2px 3px;
+  border: 1px solid #b6c2cf;
+  border-radius: 999px;
+  background: #fff;
+  color: #172b4d;
+  font: 600 12px/1.4 system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#jira-flow-team-row li > button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  box-shadow: inset 0 0 0 1px #0c66e4;
+}
+
+#jira-flow-team-row .jira-flow-team-idle > button {
+  color: #ae2e24;
+  background: #ffeceb;
+}
+
+.jira-flow-team-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #f1f2f4;
+  color: #44546f;
+  font-weight: 600;
+}
+
+.jira-flow-team-avatar > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.jira-flow-clean .ghx-swimlane-header[data-issue-key] > .ghx-heading > :is(.ghx-swimlane-avatar, .ghx-parent-key, .ghx-info) {
+  display: none !important;
+}
+
+.jira-flow-successor {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 6px;
+  margin-left: 12px;
+  font: 500 12px/1.4 system-ui, sans-serif;
+  white-space: nowrap;
+}
+
+.jira-flow-successor img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+#tizbin-dark-toggle[aria-checked="true"] {
+  box-shadow: inset 0 0 0 2px #b8b8bc;
+}
+
+.tizbin-dark {
+  color-scheme: dark;
+}
+
+.tizbin-dark :is(body, #page, #content, #main, #gh, #ghx-content-main, #ghx-pool-column, #ghx-pool, #ghx-column-headers) {
+  background-color: #1e1e1e !important;
+  color: #f2f2f2;
+}
+
+.tizbin-dark #ghx-pool-column .ghx-swimlane-header {
+  background-color: #2d2d30 !important;
+  color: #f2f2f2;
+}
+
+.tizbin-dark #ghx-column-headers > .ghx-column {
+  background-color: #1e1e1e !important;
+  border-color: #3e3e42 !important;
+}
+
+.tizbin-dark #ghx-column-headers :is(.ghx-column-header-content, .ghx-column-header-left, .ghx-column-title, .ghx-limits, .ghx-controls) {
+  background-color: transparent !important;
+  border-color: #3e3e42 !important;
+}
+
+.tizbin-dark #ghx-pool-column .ghx-swimlane-header:has(.jira-flow-countdown-urgent) {
+  background-color: #4c2028 !important;
+}
+
+.tizbin-dark #ghx-pool-column .ghx-swimlane-header:has(.jira-flow-countdown-frozen) {
+  background-color: #163d32 !important;
+}
+
+.tizbin-dark #ghx-pool-column .ghx-issue[data-issue-key],
+.tizbin-dark #jira-flow-controls > button,
+.tizbin-dark #jira-flow-team-row li > button,
+.tizbin-dark .jira-flow-risk-prompt,
+.tizbin-dark .jira-flow-comment-form:popover-open {
+  background-color: #242424 !important;
+  border-color: #3e3e42;
+  color: #f2f2f2;
+}
+
+.tizbin-dark #ghx-pool-column .ghx-issue[data-issue-key].jira-flow-team-highlight {
+  background-color: #164e63 !important;
+}
+
+.tizbin-dark :is(.ghx-summary, .ghx-summary .ghx-inner, .jira-flow-successor) {
+  color: #f2f2f2 !important;
+}
+
+.tizbin-dark :is(.ghx-column-title, .ghx-key-link, .jira-flow-risk-status) {
+  color: #b8b8bc !important;
+}
+
+.tizbin-dark .ghx-swimlane + .ghx-swimlane > .ghx-swimlane-header {
+  border-color: #3e3e42;
+}
+
+.tizbin-dark :is(.jira-flow-ages > span, .jira-flow-countdown-urgent),
+.tizbin-dark #jira-flow-team-row .jira-flow-team-idle > button {
+  background: #4c2028;
+  color: #fca5a5;
+}
+
+.tizbin-dark .jira-flow-countdown:not(.jira-flow-countdown-urgent, .jira-flow-countdown-frozen) {
+  background: #2d2d30;
+  color: #f2f2f2;
+}
+
+.tizbin-dark .jira-flow-countdown-frozen {
+  background: #163d32;
+  color: #86efac;
+}
+
+.tizbin-dark .ghx-issue > .ghx-card-footer .ghx-avatar-img {
+  box-shadow: 0 0 0 3px #242424;
+}
+
+.tizbin-dark .jira-flow-comment-form :is(textarea, input),
+.tizbin-dark .jira-flow-risk-prompt button:first-of-type {
+  background: #1e1e1e;
+  border-color: #3e3e42;
+  color: #f2f2f2;
+}
+.jira-flow-clean #ghx-column-header-group {
+  background-color: #fff !important;
+  height: 42px !important;
+  min-height: 42px !important;
+}
+
+.tizbin-dark #ghx-column-header-group {
+  background-color: #1e1e1e !important;
+}
+
+.jira-flow-clean #gh #ghx-column-headers {
+  height: 42px !important;
+  min-height: 42px !important;
+}
+
+.jira-flow-clean #gh #ghx-column-headers > .ghx-column {
+  box-sizing: border-box;
+  height: 42px !important;
+  min-height: 42px !important;
+  padding: 11px 0 11px 9px;
+  border-bottom: 0 !important;
+}

@@ -1,0 +1,1107 @@
+(() => {
+  const day = 24 * 60 * 60 * 1000;
+  const refreshAfter = 5 * 60 * 1000;
+  const maxConcurrent = 4;
+  const cleanClass = "jira-flow-clean";
+  const compactClass = "jira-flow-compact";
+  const settingKey = "jira-flow:board-471:enabled";
+  const labelsClass = "jira-flow-ages";
+  const cardSelector = ".ghx-issue[data-issue-key]";
+  const titleSelector = ":scope > .ghx-issue-content > .ghx-issue-fields > .ghx-summary";
+  const promptClass = "jira-flow-comment-prompt";
+  const promptColumnClass = "jira-flow-prompt-column";
+  const promptGutter = 44;
+  const storyMetaClass = "jira-flow-story-meta";
+  const highlightedClass = "jira-flow-team-highlight";
+  const boardSnapshot = "/rest/greenhopper/1.0/xboard/work/allData.json?rapidViewId=471";
+  const targetEndField = "customfield_13102";
+  const tehranDate = new Intl.DateTimeFormat("en", {
+    timeZone: "Asia/Tehran", year: "numeric", month: "numeric", day: "numeric"
+  });
+  const snoozePrefix = "jira-flow:board-471:comment-snooze:";
+  const riskDays = [1, 3, 5, 7];
+  const excludedTeammates = new Set(["mohammad.zamani", "amir hossein abdollahi"]);
+  const riskRetryPrefix = "jira-flow:board-471:risk-comment-posted:";
+  const riskPromptSelector = ".jira-flow-risk-prompt";
+  const preFreezeStatuses = new Set([
+    "select for development", "selected for development", "in progress",
+    "code review", "qa", "qc", "pend", "ready to freeze", "ready to freez"
+  ]);
+  const riskResponses = new Map();
+  const postedRiskComments = new Set();
+  const stages = new Map([["code review", "Code Review"], ["qa", "QA"], ["pend", "Pend"]]);
+  const requests = new Map();
+  const fittedTitles = new WeakMap();
+  const originalLaneOrder = new Map();
+  const posting = new Set();
+  const snoozes = new Map();
+  let activeRequests = 0;
+  let enabled = savedSetting();
+  let boardControls;
+  let riskLeaveNotice;
+  let toggle;
+  let release;
+  let createTask;
+  let darkToggle;
+  const darkSettingKey = "tizbin:dark-mode";
+  let darkMode = false;
+  try { darkMode = localStorage.getItem(darkSettingKey) === "true"; } catch {}
+  let teamRow;
+  let teamRequest;
+  let teamRefreshAt = 0;
+  let selectedAssignee;
+  let highlightedIssues = new Set();
+
+  function savedSetting() {
+    try {
+      return localStorage.getItem(settingKey) !== "false";
+    } catch {
+      return true;
+    }
+  }
+
+  function toggleControl() {
+    const button = document.createElement("button");
+    button.id = "jira-flow-switch";
+    button.type = "button";
+    button.setAttribute("role", "switch");
+    button.textContent = "Tizbin ⚡️";
+    button.addEventListener("click", () => {
+      enabled = !enabled;
+      try {
+        localStorage.setItem(settingKey, String(enabled));
+      } catch {
+        // The switch remains usable when site storage is blocked.
+      }
+      refresh();
+    });
+    return button;
+  }
+
+  function canRelease(button) {
+    return button && !button.disabled && button.getAttribute("aria-disabled") !== "true";
+  }
+
+  async function loadTeam(signal) {
+    const response = await fetch(boardSnapshot, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)])
+    });
+    if (!response.ok) throw new Error("Jira board data is unavailable");
+    const snapshot = await response.json();
+    const columns = snapshot.columnsData?.columns;
+    const issues = snapshot.issuesData?.issues;
+    if (!Array.isArray(columns) || !issues || typeof issues !== "object") {
+      throw new Error("Jira returned an incomplete board snapshot");
+    }
+    const column = columns.find(item => statusName(item.name) === "in progress");
+    if (!Array.isArray(column?.statusIds)) throw new Error("In Progress is unavailable");
+    const inProgress = new Set(column.statusIds.map(String));
+    const boardStatuses = new Set(columns.flatMap(item => (item.statusIds ?? []).map(String)));
+    const parents = new Set((snapshot.swimlanesData?.parentSwimlanesData?.parentIssueIds ?? []).map(String));
+    const members = new Map();
+    // The work snapshot includes cards in collapsed swimlanes and applies Jira's board rules.
+    for (const issue of Object.values(issues)) {
+      const { id, key, assignee, assigneeName, avatarUrl, hidden, statusId } = issue;
+      const status = String(statusId);
+      if (!key || !assignee || hidden || parents.has(String(id)) || !boardStatuses.has(status)) continue;
+      if (excludedTeammates.has(statusName(assignee)) || excludedTeammates.has(statusName(assigneeName))) continue;
+      if (!members.has(assignee)) {
+        members.set(assignee, { assignee, name: assigneeName || assignee, avatar: avatarUrl, issueKeys: new Set() });
+      }
+      if (inProgress.has(status)) members.get(assignee).issueKeys.add(key);
+    }
+
+    return Array.from(members.values()).sort((a, b) => a.issueKeys.size - b.issueKeys.size || a.name.localeCompare(b.name));
+  }
+
+  function updateTeamHighlights(cards = document.querySelectorAll(`.ghx-swimlane .ghx-column ${cardSelector}`)) {
+    for (const card of cards) {
+      const column = card.closest(".ghx-column");
+      const title = document.getElementById(column?.getAttribute("aria-labelledby"));
+      card.classList.toggle(highlightedClass,
+        highlightedIssues.has(card.dataset.issueKey) && statusName(title?.textContent) === "in progress");
+    }
+  }
+
+  function selectTeamMember(member) {
+    selectedAssignee = member?.assignee;
+    highlightedIssues = member?.issueKeys ?? new Set();
+    updateTeamHighlights();
+  }
+
+  function showTeamMembers(list, members) {
+    for (const member of members) {
+      const row = document.createElement("li");
+      if (!member.issueKeys.size) row.className = "jira-flow-team-idle";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.assignee = member.assignee;
+      button.setAttribute("aria-pressed", String(member.assignee === selectedAssignee));
+      button.addEventListener("click", () => {
+        selectTeamMember(member);
+        for (const item of list.querySelectorAll("button[data-assignee]")) {
+          item.setAttribute("aria-pressed", String(item.dataset.assignee === selectedAssignee));
+        }
+      });
+      const avatar = document.createElement("span");
+      avatar.className = "jira-flow-team-avatar";
+      avatar.setAttribute("aria-hidden", "true");
+      avatar.textContent = Array.from(member.name)[0].toLocaleUpperCase();
+      if (member.avatar) {
+        const url = URL.canParse(member.avatar, location.origin)
+          ? new URL(member.avatar, location.origin) : null;
+        if (url?.origin === location.origin) {
+          const image = document.createElement("img");
+          image.src = url.href;
+          image.alt = "";
+          image.loading = "lazy";
+          image.addEventListener("error", () => image.remove(), { once: true });
+          avatar.append(image);
+        }
+      }
+      const name = document.createElement("span");
+      name.textContent = member.name;
+      const count = document.createElement("strong");
+      count.textContent = String(member.issueKeys.size);
+      count.setAttribute("aria-label", `${member.issueKeys.size} In Progress`);
+      button.append(avatar, name, count);
+      row.append(button);
+      list.append(row);
+    }
+  }
+
+  function showTeamControl(active) {
+    if (!active) {
+      teamRequest?.abort();
+      teamRow?.remove();
+      teamRow = teamRequest = undefined;
+      teamRefreshAt = 0;
+      if (selectedAssignee !== undefined) selectTeamMember();
+      return;
+    }
+    if (!teamRow?.isConnected) {
+      teamRequest?.abort();
+      teamRequest = undefined;
+      teamRefreshAt = 0;
+      teamRow = document.createElement("ul");
+      teamRow.id = "jira-flow-team-row";
+      teamRow.setAttribute("aria-label", "In Progress by assignee");
+      boardControls.prepend(teamRow);
+    }
+    if (!teamRequest && Date.now() >= teamRefreshAt) void refreshTeam(teamRow);
+  }
+
+  async function refreshTeam(row) {
+    const controller = new AbortController();
+    teamRequest = controller;
+    row.setAttribute("aria-busy", "true");
+    try {
+      const members = await loadTeam(controller.signal);
+      if (controller.signal.aborted) return;
+      if (selectedAssignee !== undefined) {
+        selectTeamMember(members.find(member => member.assignee === selectedAssignee));
+      }
+      const signature = JSON.stringify(members.map(member => [
+        member.assignee, member.name, member.avatar, [...member.issueKeys].sort()
+      ]));
+      if (row.dataset.members !== signature) {
+        const focusedAssignee = row.contains(document.activeElement) ? document.activeElement.dataset.assignee : null;
+        row.replaceChildren();
+        row.dataset.members = signature;
+        showTeamMembers(row, members);
+        if (focusedAssignee) {
+          Array.from(row.querySelectorAll("button")).find(button => button.dataset.assignee === focusedAssignee)
+            ?.focus({ preventScroll: true });
+        }
+      }
+      row.removeAttribute("title");
+    } catch {
+      if (!controller.signal.aborted) row.title = "Couldn’t load board assignments. Retrying shortly.";
+    } finally {
+      if (teamRequest === controller) {
+        teamRequest = undefined;
+        teamRefreshAt = Date.now() + 30_000;
+        row.removeAttribute("aria-busy");
+      }
+    }
+  }
+
+  function showBoardControls(onBoard, active) {
+    if (!onBoard) {
+      showTeamControl(false);
+      boardControls?.remove();
+      boardControls = toggle = release = createTask = darkToggle = undefined;
+      document.documentElement.classList.remove("tizbin-dark");
+      return;
+    }
+
+    if (!boardControls?.isConnected) {
+      boardControls = document.createElement("div");
+      boardControls.id = "jira-flow-controls";
+      toggle = toggleControl();
+      boardControls.append(toggle);
+      document.body.append(boardControls);
+    }
+    toggle.setAttribute("aria-checked", String(enabled));
+
+    const nativeRelease = active && document.getElementById("ghx-release");
+    if (!nativeRelease) {
+      release?.remove();
+      release = undefined;
+    } else {
+      if (!release?.isConnected) {
+        release = document.createElement("button");
+        release.id = "jira-flow-release";
+        release.type = "button";
+        release.textContent = "🚀 Release";
+        release.addEventListener("click", () => {
+          const original = document.getElementById("ghx-release");
+          if (enabled && isTargetBoard() && canRelease(original)) original.click();
+        });
+        toggle.before(release);
+      }
+      const disabled = !canRelease(nativeRelease);
+      if (release.disabled !== disabled) release.disabled = disabled;
+    }
+    const nativeCreate = active && document.getElementById("create_link");
+    if (!nativeCreate) {
+      createTask?.remove();
+      createTask = undefined;
+    } else {
+      if (!createTask?.isConnected) {
+        createTask = document.createElement("button");
+        createTask.id = "jira-flow-create";
+        createTask.type = "button";
+        createTask.textContent = "＋ Create task";
+        createTask.addEventListener("click", () => {
+          const original = document.getElementById("create_link");
+          if (enabled && isTargetBoard() && canRelease(original)) original.click();
+        });
+      }
+      const neighbor = release ?? toggle;
+      if (createTask.nextElementSibling !== neighbor) neighbor.before(createTask);
+      const disabled = !canRelease(nativeCreate);
+      if (createTask.disabled !== disabled) createTask.disabled = disabled;
+    }
+    showTeamControl(active);
+    if (active) {
+      if (!darkToggle?.isConnected) {
+        darkToggle = document.createElement("button");
+        darkToggle.id = "tizbin-dark-toggle";
+        darkToggle.type = "button";
+        darkToggle.textContent = "🌙 Dark Mode";
+        darkToggle.setAttribute("role", "switch");
+        darkToggle.addEventListener("click", () => {
+          darkMode = !darkMode;
+          try { localStorage.setItem(darkSettingKey, String(darkMode)); } catch {}
+          refresh();
+        });
+      }
+      if (boardControls.firstElementChild !== darkToggle) boardControls.prepend(darkToggle);
+      darkToggle.setAttribute("aria-checked", String(darkMode));
+    } else {
+      darkToggle?.remove();
+      darkToggle = undefined;
+    }
+    document.documentElement.classList.toggle("tizbin-dark", active && darkMode);
+  }
+
+  function statusName(value) {
+    return value?.trim().toLowerCase();
+  }
+
+  function stageVisits({ fields, changelog }) {
+    const created = Date.parse(fields?.created);
+    const current = statusName(fields?.status?.name);
+    const histories = changelog?.histories;
+    if (!current || !Array.isArray(histories) || changelog.startAt > 0 ||
+        changelog.total > histories.length) return null;
+
+    const transitions = histories.flatMap(history =>
+      (history.items ?? []).filter(item => item.field === "status").map(item => ({
+        at: Date.parse(history.created),
+        from: statusName(item.fromString),
+        to: statusName(item.toString),
+        id: Number(history.id) || 0
+      }))
+    );
+    if (transitions.some(change => !Number.isFinite(change.at) || !change.to)) return null;
+    transitions.sort((a, b) => a.at - b.at || a.id - b.id);
+
+    let stage = transitions.length ? transitions[0].from : current;
+    let entered = created;
+    const completed = new Map();
+    for (const change of transitions) {
+      if (change.to === stage) continue;
+      if (stages.has(stage) && Number.isFinite(entered) && change.at >= entered) {
+        completed.set(stage, Math.max(completed.get(stage) ?? 0, change.at - entered));
+      }
+      stage = change.to;
+      entered = change.at;
+    }
+
+    return { completed, openStage: stage === current ? stage : null, entered };
+  }
+
+  async function loadIssue(key, hasCard, signal) {
+    const encodedKey = encodeURIComponent(key);
+    const storyFields = `${targetEndField},issuetype,subtasks,assignee`;
+    const query = hasCard ? `fields=created,status,${storyFields}&expand=changelog` : `fields=${storyFields}`;
+    const response = await fetch(`/rest/api/2/issue/${encodedKey}?${query}`, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)])
+    });
+    if (!response.ok) return null;
+    const issue = await response.json();
+    const subtasks = issue.fields?.subtasks;
+    return {
+      visits: hasCard ? stageVisits(issue) : null,
+      targetEnd: issue.fields?.[targetEndField] ?? null,
+      issueType: issue.fields?.issuetype?.name,
+      assignee: issue.fields?.assignee ?? null,
+      canFreeze: Array.isArray(subtasks) && subtasks.length > 0 && subtasks.every(subtask => {
+        const status = statusName(subtask.fields?.status?.name);
+        return Boolean(status) && !preFreezeStatuses.has(status);
+      })
+    };
+  }
+
+  function isTargetBoard() {
+    const { pathname, searchParams } = new URL(location.href);
+    return pathname === "/secure/RapidBoard.jspa" && searchParams.get("rapidView") === "471" &&
+      Boolean(document.getElementById("ghx-pool-wrapper"));
+  }
+
+  function ageLabels(visits, now) {
+    if (!visits) return [];
+    const labels = [];
+    for (const [stage, name] of stages) {
+      const completed = visits.completed.get(stage) ?? 0;
+      const open = visits.openStage === stage ? now - visits.entered : 0;
+      const longest = Number.isFinite(open) ? Math.max(completed, open) : completed;
+      const badgeName = stage === "code review" ? "Review" : name;
+      if (longest > 2 * day) labels.push(`${badgeName} · ${Math.floor(longest / day)} days`);
+    }
+    return labels;
+  }
+
+  function renderLabels(card, labels) {
+    const previous = card.querySelector(`.${labelsClass}`);
+    const title = card.querySelector(titleSelector);
+    if (!labels.length || !title) {
+      previous?.remove();
+      return;
+    }
+    const row = previous ?? document.createElement("div");
+    const textKey = labels.join("|");
+    if (row.dataset.labels !== textKey) {
+      row.className = labelsClass;
+      row.dataset.labels = textKey;
+      row.replaceChildren(...labels.map(text => {
+        const label = document.createElement("span");
+        label.textContent = text;
+        return label;
+      }));
+    }
+    if (title.nextElementSibling !== row) title.after(row);
+  }
+
+  function snoozedUntil(key) {
+    try {
+      return snoozes.get(key) ?? (Number(localStorage.getItem(snoozePrefix + key)) || 0);
+    } catch {
+      return snoozes.get(key) ?? 0;
+    }
+  }
+
+  function saveSnooze(key, days) {
+    const until = Date.now() + days * day;
+    try {
+      localStorage.setItem(snoozePrefix + key, String(until));
+    } catch {
+      snoozes.set(key, until);
+    }
+  }
+
+  function commentQuestion(visits, stage, now) {
+    const name = stages.get(stage);
+    return name && visits?.openStage === stage && now - visits.entered > 2 * day
+      ? `Why is it stuck in ${name}?`
+      : "";
+  }
+
+  function stopCardEvents(element) {
+    for (const type of ["pointerdown", "mousedown", "click", "keydown", "keyup"]) {
+      element.addEventListener(type, event => event.stopPropagation());
+    }
+  }
+
+  function positionCommentForms() {
+    for (const form of document.querySelectorAll(".jira-flow-comment-form:popover-open")) {
+      const owner = form.parentElement;
+      const anchor = form.classList.contains("jira-flow-risk-draft")
+        ? owner?.querySelector(".jira-flow-countdown") ?? owner?.querySelector(".ghx-heading")
+        : owner?.querySelector(`:scope > .${promptClass}`);
+      if (!anchor) continue;
+
+      const rect = anchor.getBoundingClientRect();
+      const visible = rect.right > 0 && rect.left < innerWidth &&
+        rect.bottom > 0 && rect.top < innerHeight;
+      form.style.visibility = visible ? "visible" : "hidden";
+      if (!visible) continue;
+
+      const top = rect.bottom + 6;
+      form.style.left = `${Math.max(8, Math.min(rect.left, innerWidth - form.offsetWidth - 8))}px`;
+      form.style.top = `${top}px`;
+      form.style.maxHeight = `${Math.max(0, innerHeight - top - 8)}px`;
+    }
+  }
+
+  function openCommentForm(owner, button, key, risk) {
+    let commentPosted = Boolean(risk && riskCommentPosted(risk));
+    const form = document.createElement("form");
+    form.className = risk ? "jira-flow-comment-form jira-flow-risk-draft" : "jira-flow-comment-form";
+    form.setAttribute("popover", "manual");
+    form.setAttribute("aria-label", `Comment on ${key}`);
+    const input = document.createElement("textarea");
+    input.required = !commentPosted;
+    input.readOnly = commentPosted;
+    input.rows = 3;
+    input.placeholder = commentPosted ? "Comment posted. Save the shared response." :
+      risk ? "Describe the risk and mention the PM…" : button.dataset.question;
+    input.setAttribute("aria-label", "Jira comment");
+    const controls = document.createElement("div");
+    controls.className = "jira-flow-comment-controls";
+    const submit = document.createElement("button");
+    submit.type = "submit";
+    submit.textContent = commentPosted ? "Save response" : "Post comment";
+    controls.append(submit);
+    let days;
+    if (risk) {
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.textContent = "Cancel";
+      cancel.addEventListener("click", close);
+      controls.append(cancel);
+    } else {
+      const label = document.createElement("label");
+      label.textContent = "Snooze days";
+      days = document.createElement("input");
+      days.type = "number";
+      days.min = "0";
+      days.step = "1";
+      days.value = "2";
+      days.required = true;
+      label.append(days);
+      controls.append(label);
+    }
+    const status = document.createElement("div");
+    status.setAttribute("role", "status");
+    form.append(input, controls, status);
+    stopCardEvents(form);
+    function close() {
+      if (posting.has(key)) return;
+      form.remove();
+      button?.setAttribute("aria-expanded", "false");
+      (button ?? owner.querySelector(".ghx-parent-key"))?.focus({ preventScroll: true });
+    }
+    form.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      close();
+    });
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (posting.has(key) || owner.dataset.issueKey !== key) return;
+      const body = input.value.trim();
+      const duration = days?.valueAsNumber;
+      if (!commentPosted && !body) {
+        status.textContent = "Write a comment before posting.";
+        input.focus();
+        return;
+      }
+      if (days && (!Number.isSafeInteger(duration * day + Date.now()) ||
+          !Number.isInteger(duration) || duration < 0)) {
+        status.textContent = "Enter a whole number of snooze days.";
+        days.focus();
+        return;
+      }
+      posting.add(key);
+      submit.disabled = true;
+      input.readOnly = true;
+      if (days) days.readOnly = true;
+      status.textContent = commentPosted ? "Saving response…" : "Posting…";
+      try {
+        if (!commentPosted) {
+          if (risk && await getRiskResponse(risk)) {
+            form.remove();
+            risk.refreshAt = 0;
+            scheduleRefresh();
+            return;
+          }
+          const response = await fetch(`/rest/api/2/issue/${encodeURIComponent(key)}/comment`, {
+            method: "POST",
+            redirect: "error",
+            headers: { Accept: "application/json", "Content-Type": "application/json" },
+            body: JSON.stringify({ body }),
+            signal: AbortSignal.timeout(15_000)
+          });
+          if (response.status !== 201) throw new Error("Comment was not confirmed");
+          if (risk) {
+            commentPosted = true;
+            setRiskCommentPosted(risk, true);
+          }
+        }
+        if (risk) {
+          await saveRiskResponse(risk, "notified");
+          setRiskCommentPosted(risk, false);
+        }
+        if (days) saveSnooze(key, duration);
+        form.remove();
+        button?.setAttribute("aria-expanded", "false");
+        refresh();
+      } catch {
+        if (commentPosted) {
+          status.textContent = "Comment posted. Jira couldn’t save the shared response. Try Save response.";
+          submit.textContent = "Save response";
+          input.required = false;
+        } else {
+          status.textContent = "Jira didn’t confirm the post. Check the issue before retrying.";
+        }
+      } finally {
+        posting.delete(key);
+        submit.disabled = false;
+        input.readOnly = commentPosted;
+        if (days) days.readOnly = false;
+      }
+    });
+
+    owner.append(form);
+    button?.setAttribute("aria-expanded", "true");
+    form.showPopover();
+    positionCommentForms();
+    input.focus({ preventScroll: true });
+  }
+
+  function renderCommentPrompt(card, question) {
+    const key = card.dataset.issueKey;
+    const existing = card.querySelector(`:scope > .${promptClass}`);
+    if (question && existing?.dataset.issueKey === key && existing.dataset.question === question) return;
+    existing?.remove();
+    card.querySelector(":scope > .jira-flow-comment-form")?.remove();
+    if (!question) return;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = promptClass;
+    button.dataset.issueKey = key;
+    button.dataset.question = question;
+    button.setAttribute("aria-label", question);
+    button.setAttribute("aria-expanded", "false");
+    stopCardEvents(button);
+    button.addEventListener("click", () => {
+      if (posting.has(key)) return;
+      const form = card.querySelector(":scope > .jira-flow-comment-form");
+      if (form) {
+        form.remove();
+        button.setAttribute("aria-expanded", "false");
+      } else {
+        openCommentForm(card, button, key);
+      }
+    });
+    card.append(button);
+  }
+
+  function daysRemaining(target, now) {
+    const parts = Object.fromEntries(tehranDate.formatToParts(now).map(part => [part.type, Number(part.value)]));
+    return (target - Date.UTC(parts.year, parts.month - 1, parts.day)) / day;
+  }
+
+  function laneUrgency(header, issue, now) {
+    if (!header) return [4, 0];
+    const target = /^\d{4}-\d{2}-\d{2}$/.test(issue?.targetEnd ?? "") ? Date.parse(issue.targetEnd) : NaN;
+    if (!Number.isFinite(target)) return [2, 0];
+    const overdue = daysRemaining(target, now) < 0;
+    if (overdue && statusName(issue?.issueType) === "story" && issue.canFreeze) return [3, target];
+    return [overdue ? 0 : 1, target];
+  }
+
+  function sortSwimlanes(active, now) {
+    const pool = document.getElementById("ghx-pool");
+    if (!pool) return;
+    const lanes = Array.from(pool.querySelectorAll(":scope > .ghx-swimlane"));
+    for (const lane of lanes) {
+      if (!originalLaneOrder.has(lane)) originalLaneOrder.set(lane, originalLaneOrder.size);
+    }
+    for (const lane of originalLaneOrder.keys()) {
+      if (!lane.isConnected) originalLaneOrder.delete(lane);
+    }
+    const ordered = lanes.toSorted((a, b) => {
+      const original = originalLaneOrder.get(a) - originalLaneOrder.get(b);
+      if (!active) return original;
+      const headerA = a.querySelector(":scope > .ghx-swimlane-header[data-issue-key]");
+      const headerB = b.querySelector(":scope > .ghx-swimlane-header[data-issue-key]");
+      const rankA = laneUrgency(headerA, requests.get(headerA?.dataset.issueKey), now);
+      const rankB = laneUrgency(headerB, requests.get(headerB?.dataset.issueKey), now);
+      return rankA[0] - rankB[0] || rankA[1] - rankB[1] || original;
+    });
+    for (let index = 0; index < ordered.length; index++) {
+      if (lanes[index] === ordered[index]) continue;
+      const current = Array.from(pool.querySelectorAll(":scope > .ghx-swimlane"));
+      if (current[index] !== ordered[index]) pool.insertBefore(ordered[index], current[index]);
+    }
+  }
+
+  function riskCommentPosted(risk) {
+    try {
+      return postedRiskComments.has(risk.url) || localStorage.getItem(riskRetryPrefix + risk.url) === "true";
+    } catch {
+      return postedRiskComments.has(risk.url);
+    }
+  }
+
+  function setRiskCommentPosted(risk, posted) {
+    if (posted) postedRiskComments.add(risk.url);
+    else postedRiskComments.delete(risk.url);
+    try {
+      if (posted) localStorage.setItem(riskRetryPrefix + risk.url, "true");
+      else localStorage.removeItem(riskRetryPrefix + risk.url);
+    } catch {
+      // Retain the retry marker in this tab when browser storage is unavailable.
+    }
+  }
+
+  async function getRiskResponse(state) {
+    const response = await fetch(state.url, {
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+      redirect: "error",
+      signal: AbortSignal.timeout(10_000)
+    });
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error("Jira risk response unavailable");
+    const { value } = await response.json();
+    if (value?.response === "no" || value?.response === "notified") return value.response;
+    throw new Error("Jira returned an unrecognized risk response");
+  }
+
+  async function saveRiskResponse(state, answer) {
+    if (state.saving) throw new Error("Risk response is already being saved");
+    state.saving = true;
+    state.version++;
+    try {
+      const response = await fetch(state.url, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ response: answer }),
+        redirect: "error",
+        signal: AbortSignal.timeout(10_000)
+      });
+      if (!response.ok) throw new Error("Jira did not save the response");
+      state.answer = answer;
+      state.refreshAt = Date.now() + 30_000;
+    } finally {
+      state.saving = false;
+      scheduleRefresh();
+    }
+  }
+
+  function riskState(issueKey, targetEnd, remaining, now) {
+    const milestone = riskDays.find(days => remaining <= days);
+    if (milestone === undefined) return null;
+    const url = `/rest/api/2/issue/${encodeURIComponent(issueKey)}/properties/jira-flow.risk.v1.${targetEnd}.${milestone}`;
+    if (!riskResponses.has(url)) riskResponses.set(url, { url, milestone, refreshAt: 0, version: 0 });
+    const state = riskResponses.get(url);
+    if (!state.loading && !state.saving && now >= state.refreshAt) {
+      const version = state.version;
+      state.loading = true;
+      void getRiskResponse(state).then(answer => {
+        if (state.version === version) {
+          state.answer = answer;
+          state.error = false;
+        }
+      }).catch(() => {
+        if (state.version === version) state.error = true;
+      }).finally(() => {
+        state.loading = false;
+        state.refreshAt = Date.now() + 30_000;
+        scheduleRefresh();
+      });
+    }
+    return state;
+  }
+
+  function confirmLeavingWithRisks(event) {
+    if (!unansweredRiskCount()) return;
+    event.preventDefault();
+    event.returnValue = true;
+  }
+
+  function unansweredRiskCount() {
+    if (!enabled || !isTargetBoard()) return 0;
+    const stories = new Set();
+    for (const prompt of document.querySelectorAll(`.ghx-swimlane-header[data-issue-key] ${riskPromptSelector}`)) {
+      stories.add(prompt.closest(".ghx-swimlane-header").dataset.issueKey);
+    }
+    return stories.size;
+  }
+
+  function updateRiskLeaveWarning() {
+    const count = unansweredRiskCount();
+    if (!count) {
+      riskLeaveNotice?.remove();
+      riskLeaveNotice = undefined;
+      return;
+    }
+    if (!riskLeaveNotice?.isConnected) {
+      riskLeaveNotice = document.createElement("span");
+      riskLeaveNotice.id = "jira-flow-unchecked-risks";
+      riskLeaveNotice.setAttribute("role", "status");
+      document.body.append(riskLeaveNotice);
+    }
+    const notice = `You haven’t checked risks for ${count} ${count === 1 ? "story" : "stories"}.`;
+    if (riskLeaveNotice.textContent !== notice) riskLeaveNotice.textContent = notice;
+  }
+
+  function renderRiskPrompt(header, row, targetEnd, remaining, now) {
+    const issueKey = header.dataset.issueKey;
+    const state = riskState(issueKey, targetEnd, remaining, now);
+    const previous = row.querySelector(riskPromptSelector);
+    const indicator = row.querySelector(".jira-flow-risk-status");
+    if (!state || state.answer) {
+      previous?.remove();
+      indicator?.remove();
+      return;
+    }
+    const statusText = state.error ? "Couldn’t check with Jira. Retrying…" : "Checking Jira…";
+    if (state.answer === undefined) {
+      previous?.remove();
+      const message = indicator ?? document.createElement("span");
+      if (!indicator) {
+        message.className = "jira-flow-risk-status";
+        row.append(message);
+      }
+      if (message.textContent !== statusText) message.textContent = statusText;
+      return;
+    }
+    indicator?.remove();
+    if (previous?.dataset.riskUrl === state.url) return;
+    previous?.remove();
+
+    const prompt = document.createElement("span");
+    prompt.className = "jira-flow-risk-prompt";
+    prompt.dataset.riskUrl = state.url;
+    prompt.setAttribute("role", "group");
+    prompt.setAttribute("aria-label", "Any Risks?");
+    const question = document.createElement("span");
+    question.textContent = "Any Risks?";
+    prompt.append(question);
+    const feedback = document.createElement("span");
+    feedback.setAttribute("role", "status");
+    for (const action of ["No", "Notify PM"]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = action;
+      button.addEventListener("click", async () => {
+        if (state.saving || posting.has(issueKey)) return;
+        if (action === "Notify PM") {
+          const draft = header.querySelector(":scope > .jira-flow-risk-draft");
+          if (draft) draft.querySelector("textarea")?.focus({ preventScroll: true });
+          else openCommentForm(header, null, issueKey, state);
+          return;
+        }
+        button.disabled = true;
+        feedback.textContent = "";
+        try {
+          await saveRiskResponse(state, "no");
+          prompt.remove();
+          updateRiskLeaveWarning();
+        } catch {
+          feedback.textContent = "Couldn’t save. Try again.";
+          button.disabled = false;
+        }
+      });
+      prompt.append(button);
+    }
+    stopCardEvents(prompt);
+    prompt.append(feedback);
+    row.append(prompt);
+  }
+
+  function renderSuccessor(heading, issue) {
+    if (!issue || !Object.hasOwn(issue, "assignee")) return;
+    const assignee = issue.assignee;
+    const name = assignee?.displayName || assignee?.name || "Unassigned";
+    const avatar = assignee?.avatarUrls?.["48x48"] || "";
+    const signature = JSON.stringify([name, avatar]);
+    const previous = heading.querySelector(":scope > .jira-flow-successor");
+    if (previous?.dataset.signature === signature) return;
+    const row = previous ?? document.createElement("span");
+    row.className = "jira-flow-successor";
+    row.dataset.signature = signature;
+    const person = document.createElement("span");
+    person.textContent = name;
+    row.replaceChildren();
+    if (avatar && URL.canParse(avatar, location.origin)) {
+      const url = new URL(avatar, location.origin);
+      if (url.origin === location.origin) {
+        const image = document.createElement("img");
+        image.src = url.href;
+        image.alt = "";
+        image.addEventListener("error", () => image.remove(), { once: true });
+        row.append(image);
+      }
+    }
+    row.append(person);
+    heading.querySelector(":scope > .ghx-summary")?.after(row);
+  }
+
+  function renderStoryMeta(header, issue, now) {
+    const heading = header.querySelector(":scope > .ghx-heading");
+    if (!heading) return;
+    for (const selector of [`:scope > .${storyMetaClass}`, ":scope > .jira-flow-successor"]) {
+      const duplicates = Array.from(heading.querySelectorAll(selector));
+      for (const duplicate of duplicates.slice(1)) duplicate.remove();
+    }
+    renderSuccessor(heading, issue);
+
+    const showFreeze = statusName(issue?.issueType) === "story" && header.classList.contains("ghx-flagged");
+    const flag = showFreeze ? Array.from(heading.querySelectorAll(":scope > .ghx-summary > .aui-lozenge"))
+      .find(badge => badge.textContent.trim().toLowerCase() === "flagged") : undefined;
+    const tagged = heading.querySelector(".jira-flow-native-flag");
+    if (tagged !== flag) {
+      tagged?.classList.remove("jira-flow-native-flag");
+      flag?.classList.add("jira-flow-native-flag");
+    }
+
+    const targetEnd = issue?.targetEnd;
+    const timestamp = /^\d{4}-\d{2}-\d{2}$/.test(targetEnd ?? "") ? Date.parse(targetEnd) : NaN;
+    const previous = heading.querySelector(`:scope > .${storyMetaClass}`);
+    if (!Number.isFinite(timestamp)) {
+      previous?.remove();
+      return;
+    }
+    const remaining = daysRemaining(timestamp, now);
+    const frozen = remaining < 0 && statusName(issue?.issueType) === "story" && issue.canFreeze;
+    const countdown = frozen ? "Freezed!" :
+      `${Math.abs(remaining)} ${Math.abs(remaining) === 1 ? "day" : "days"} ${remaining < 0 ? "overdue" : "remaining"}`;
+    if (previous?.dataset.countdown === countdown && previous.dataset.targetEnd === targetEnd) {
+      renderRiskPrompt(header, previous, targetEnd, remaining, now);
+      return;
+    }
+
+    const row = previous ?? document.createElement("span");
+    row.className = storyMetaClass;
+    row.dataset.countdown = countdown;
+    row.dataset.targetEnd = targetEnd;
+    const badge = document.createElement("span");
+    badge.className = "jira-flow-countdown";
+    badge.classList.toggle("jira-flow-countdown-frozen", Boolean(frozen));
+    badge.classList.toggle("jira-flow-countdown-urgent", !frozen && remaining < 3);
+    badge.classList.toggle("jira-flow-countdown-shake", remaining >= 0 && remaining < 5);
+    badge.textContent = countdown;
+    row.replaceChildren(badge);
+    renderRiskPrompt(header, row, targetEnd, remaining, now);
+    if (!previous) heading.append(row);
+  }
+
+  function requestIssue(key, column, previous) {
+    const controller = new AbortController();
+    const entry = { ...previous, pending: true, controller, column };
+    requests.set(key, entry);
+    activeRequests++;
+    void loadIssue(key, column !== null, controller.signal).catch(() => null).then(issue => {
+      activeRequests--;
+      if (requests.get(key) === entry) {
+        Object.assign(entry, {
+          pending: false, controller: null, visits: issue?.visits ?? null,
+          targetEnd: issue?.targetEnd ?? null, issueType: issue?.issueType, canFreeze: issue?.canFreeze,
+          assignee: issue?.assignee,
+          expires: Date.now() + refreshAfter
+        });
+      }
+      scheduleRefresh();
+    });
+  }
+
+  function sizeColumns(occupiedColumns, columnsWithPrompts) {
+    const header = document.getElementById("ghx-column-headers");
+    const pool = header?.closest("#ghx-pool-column");
+    if (!pool) return;
+    pool.style.setProperty("--jira-flow-viewport-width", `${pool.clientWidth}px`);
+
+    const cells = Array.from(header.querySelectorAll(":scope > .ghx-column"));
+    pool.classList.toggle(compactClass, cells.length > 0);
+    if (!cells.length) return;
+
+    const widths = cells.map(cell => {
+      const count = cell.querySelector(".ghx-qty h6")?.textContent.trim();
+      const empty = /^0(?:\s+of\s+\d+)?$/i.test(count ?? "") && !occupiedColumns.has(cell.dataset.id);
+      if (empty) return 88;
+      return 150 + (columnsWithPrompts.has(cell.dataset.id) ? promptGutter : 0);
+    });
+    for (const cell of pool.querySelectorAll(".ghx-swimlane .ghx-columns > .ghx-column")) {
+      cell.classList.toggle(promptColumnClass, columnsWithPrompts.has(cell.dataset.columnId));
+    }
+    const tracks = widths.map(width => `${width}px`);
+    const minWidths = widths.reduce((sum, width) => sum + width, 0);
+    const gap = Number.parseFloat(getComputedStyle(header).columnGap) || 0;
+    pool.style.setProperty("--jira-flow-prompt-gutter", `${promptGutter}px`);
+    pool.style.setProperty("--jira-flow-tracks", tracks.join(" "));
+    pool.style.setProperty("--jira-flow-min-grid-width", `${minWidths + (cells.length - 1) * gap}px`);
+    fitColumnTitles(header);
+  }
+
+  function fitColumnTitles(header) {
+    const changed = [];
+    for (const title of header.querySelectorAll(".ghx-column-title")) {
+      const width = title.clientWidth;
+      const text = title.textContent.trim();
+      const previous = fittedTitles.get(title);
+      if (!width || !text || (previous?.width === width && previous.text === text)) continue;
+      fittedTitles.set(title, { width, text });
+      if (!title.title) title.title = text;
+      changed.push({ title, width });
+    }
+
+    if (!changed.length) return;
+    for (const { title } of changed) title.style.removeProperty("--jira-flow-title-size");
+    const range = document.createRange();
+    const sizes = changed.map(({ title, width }) => {
+      range.selectNodeContents(title);
+      const measured = range.getBoundingClientRect().width;
+      if (measured <= width) return null;
+      const standard = Number.parseFloat(getComputedStyle(title).fontSize);
+      return Math.floor(100 * standard * (width - 1) / measured) / 100;
+    });
+    changed.forEach(({ title }, index) => {
+      if (sizes[index] > 0) title.style.setProperty("--jira-flow-title-size", `${sizes[index]}px`);
+    });
+  }
+
+  function refresh() {
+    const onBoard = isTargetBoard();
+    const active = onBoard && enabled;
+    showBoardControls(onBoard, active);
+    if (document.documentElement.classList.contains(cleanClass) !== active) {
+      document.documentElement.classList.toggle(cleanClass, active);
+      window.dispatchEvent(new Event("resize"));
+    }
+    if (!active) {
+      updateRiskLeaveWarning();
+      sortSwimlanes(false, Date.now());
+      document.getElementById("ghx-pool-column")?.classList.remove(compactClass);
+      for (const request of requests.values()) request.controller?.abort();
+      requests.clear();
+      for (const item of document.querySelectorAll(`.${labelsClass}, .${promptClass}, .jira-flow-comment-form, .${storyMetaClass}, .jira-flow-successor`)) {
+        item.remove();
+      }
+      return;
+    }
+
+    const cards = new Set(document.querySelectorAll(`.ghx-swimlane .ghx-column ${cardSelector}`));
+    const stories = new Set(document.querySelectorAll(".ghx-swimlane > .ghx-swimlane-header[data-issue-key]"));
+    const promptColumns = new Map();
+    for (const title of document.querySelectorAll("#ghx-column-headers .ghx-column-title")) {
+      const stage = statusName(title.textContent);
+      if (stages.has(stage)) promptColumns.set(title.closest(".ghx-column")?.dataset.id, stage);
+    }
+    const now = Date.now();
+    const columns = new Map();
+    const occupiedColumns = new Set();
+    const visibleCards = new Set();
+    for (const card of cards) {
+      const column = card.closest(".ghx-column").dataset.columnId;
+      columns.set(card.dataset.issueKey, column);
+      if (card.getClientRects().length) {
+        occupiedColumns.add(column);
+        visibleCards.add(card);
+      }
+    }
+    for (const story of stories) {
+      if (!columns.has(story.dataset.issueKey)) columns.set(story.dataset.issueKey, null);
+    }
+    for (const [key, request] of requests) {
+      if (!columns.has(key)) {
+        request.controller?.abort();
+        requests.delete(key);
+      }
+    }
+    for (const [key, column] of columns) {
+      if (activeRequests >= maxConcurrent) break;
+      if (!/^[A-Z][A-Z0-9_]*-\d+$/i.test(key)) continue;
+      const previous = requests.get(key);
+      if (previous && (previous.pending || (previous.column === column && previous.expires > now))) continue;
+      requestIssue(key, column, previous);
+    }
+
+    for (const item of document.querySelectorAll(`.${labelsClass}, .${promptClass}, .jira-flow-comment-form`)) {
+      if (!cards.has(item.closest(cardSelector)) && !stories.has(item.parentElement)) item.remove();
+    }
+    const columnsWithPrompts = new Set();
+    for (const card of cards) {
+      for (const field of card.querySelectorAll(".ghx-extra-field-content")) {
+        const value = field.textContent.trim();
+        field.closest(".ghx-extra-field")?.classList.toggle(
+          "jira-flow-empty-field", value === "None" || (value === "" && !field.querySelector("img, svg"))
+        );
+      }
+      const key = card.dataset.issueKey;
+      const entry = requests.get(key);
+      renderLabels(card, ageLabels(entry?.visits, now));
+      const column = card.closest(".ghx-column").dataset.columnId;
+      const question = entry?.column === column && snoozedUntil(key) <= now
+        ? commentQuestion(entry?.visits, promptColumns.get(column), now)
+        : "";
+      renderCommentPrompt(card, question);
+      if (question && visibleCards.has(card)) columnsWithPrompts.add(column);
+    }
+    for (const story of stories) renderStoryMeta(story, requests.get(story.dataset.issueKey), now);
+    sortSwimlanes(true, now);
+    updateTeamHighlights(cards);
+    sizeColumns(occupiedColumns, columnsWithPrompts);
+    positionCommentForms();
+  }
+
+  let pendingRefresh;
+  function scheduleRefresh() {
+    if (pendingRefresh !== undefined) return;
+    pendingRefresh = setTimeout(() => {
+      pendingRefresh = undefined;
+      refresh();
+    }, 100);
+  }
+
+  new MutationObserver(records => {
+    if (records.some(record => record.type === "childList" &&
+        [...record.addedNodes, ...record.removedNodes].some(node => node.nodeType === 1 &&
+          (node.matches(riskPromptSelector) || node.querySelector(riskPromptSelector))))) updateRiskLeaveWarning();
+    if (records.some(record => record.attributeName !== "class" ||
+        record.target.matches(".ghx-swimlane-header[data-issue-key]"))) scheduleRefresh();
+  }).observe(document.body, {
+    childList: true,
+    characterData: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["data-issue-key", "data-column-id", "disabled", "aria-disabled", "class"]
+  });
+  window.addEventListener("hashchange", scheduleRefresh);
+  window.addEventListener("beforeunload", confirmLeavingWithRisks);
+  window.addEventListener("popstate", scheduleRefresh);
+  window.addEventListener("scroll", positionCommentForms, { capture: true, passive: true });
+  window.addEventListener("resize", positionCommentForms);
+  window.addEventListener("resize", scheduleRefresh);
+  window.addEventListener("storage", event => {
+    if (event.key === settingKey || event.key === null) {
+      enabled = savedSetting();
+      refresh();
+    } else if (event.key.startsWith(snoozePrefix)) {
+      scheduleRefresh();
+    }
+  });
+  setInterval(scheduleRefresh, 30_000);
+  refresh();
+})();
