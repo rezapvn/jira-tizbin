@@ -162,13 +162,15 @@
       count.setAttribute("aria-label", `${member.issueKeys.size} In Progress`);
       button.append(avatar, name);
       if (!member.issueKeys.size) {
-        button.title = "No In Progress tasks assigned on this board";
+        button.title = "No active tasks — 0 In Progress tasks assigned on this board";
         const warning = document.createElement("span");
         warning.className = "jira-flow-team-warning";
+        warning.setAttribute("role", "img");
+        warning.setAttribute("aria-label", "No active tasks");
         const icon = document.createElement("span");
         icon.setAttribute("aria-hidden", "true");
         icon.textContent = "⚠️";
-        warning.append(icon, document.createTextNode(" No active tasks"));
+        warning.append(icon);
         button.append(warning);
       }
       button.append(count);
@@ -507,7 +509,9 @@
         darkToggle = document.createElement("button");
         darkToggle.id = "tizbin-dark-toggle";
         darkToggle.type = "button";
-        darkToggle.textContent = "🌙 Dark Mode";
+        darkToggle.textContent = "🌙";
+        darkToggle.title = "Dark mode";
+        darkToggle.setAttribute("aria-label", "Dark mode");
         darkToggle.setAttribute("role", "switch");
         darkToggle.addEventListener("click", () => {
           darkMode = !darkMode;
