@@ -1,4 +1,4 @@
-/* Tizbin 0.2.9, build 10 */
+/* Tizbin 0.2.10, build 11 */
 (() => {
 if (document.documentElement.dataset.tizbinBuild) return;
 const style = document.createElement("style");
@@ -841,6 +841,21 @@ document.documentElement.append(style);
   }
 
   function daysRemaining(target, now) {
+    const calendar = calendarDaysRemaining(target, now);
+    if (!Number.isFinite(calendar)) return NaN;
+    const distance = Math.abs(calendar);
+    // Whole weeks always contain five counted days. Check at most six extra dates.
+    let count = Math.floor(distance / 7) * 5;
+    const start = calendar < 0 ? target + day : target - calendar * day;
+    const firstWeekday = new Date(start).getUTCDay();
+    for (let offset = 0; offset < distance % 7; offset++) {
+      const weekday = (firstWeekday + offset) % 7;
+      if (weekday !== 4 && weekday !== 5) count++;
+    }
+    return calendar < 0 && count > 0 ? -count : count;
+  }
+
+  function calendarDaysRemaining(target, now) {
     const parts = Object.fromEntries(tehranDate.formatToParts(now).map(part => [part.type, Number(part.value)]));
     return (target - Date.UTC(parts.year, parts.month - 1, parts.day)) / day;
   }
@@ -849,7 +864,7 @@ document.documentElement.append(style);
     if (!header) return [4, 0];
     const target = /^\d{4}-\d{2}-\d{2}$/.test(issue?.targetEnd ?? "") ? Date.parse(issue.targetEnd) : NaN;
     if (!Number.isFinite(target)) return [2, 0];
-    const overdue = daysRemaining(target, now) < 0;
+    const overdue = calendarDaysRemaining(target, now) < 0;
     if (overdue && confirmedFreeze(header.dataset.issueKey, issue.targetEnd)) return [3, target];
     return [overdue ? 0 : 1, target];
   }
@@ -1092,11 +1107,12 @@ document.documentElement.append(style);
       return;
     }
     const remaining = daysRemaining(timestamp, now);
-    const frozen = remaining < 0 && confirmedFreeze(header.dataset.issueKey, targetEnd);
+    const calendarRemaining = calendarDaysRemaining(timestamp, now);
+    const frozen = calendarRemaining < 0 && confirmedFreeze(header.dataset.issueKey, targetEnd);
     const countdown = frozen ? "Freeze" :
-      `${Math.abs(remaining)} ${Math.abs(remaining) === 1 ? "day" : "days"} ${remaining < 0 ? "overdue" : "remaining"}`;
+      `${Math.abs(remaining)} ${Math.abs(remaining) === 1 ? "day" : "days"} ${calendarRemaining < 0 ? "overdue" : "remaining"}`;
     if (previous?.dataset.countdown === countdown && previous.dataset.targetEnd === targetEnd) {
-      renderFreezePrompt(header, previous, targetEnd, remaining, now);
+      renderFreezePrompt(header, previous, targetEnd, calendarRemaining, now);
       return;
     }
 
@@ -1107,11 +1123,11 @@ document.documentElement.append(style);
     const badge = document.createElement("span");
     badge.className = "jira-flow-countdown";
     badge.classList.toggle("jira-flow-countdown-frozen", Boolean(frozen));
-    badge.classList.toggle("jira-flow-countdown-urgent", !frozen && remaining < 3);
-    badge.classList.toggle("jira-flow-countdown-shake", remaining >= 0 && remaining < 5);
+    badge.classList.toggle("jira-flow-countdown-urgent", !frozen && (calendarRemaining < 0 || remaining < 3));
+    badge.classList.toggle("jira-flow-countdown-shake", calendarRemaining >= 0 && remaining < 5);
     badge.textContent = countdown;
     row.replaceChildren(badge);
-    renderFreezePrompt(header, row, targetEnd, remaining, now);
+    renderFreezePrompt(header, row, targetEnd, calendarRemaining, now);
     if (!previous) heading.append(row);
   }
 
@@ -1308,5 +1324,5 @@ document.documentElement.append(style);
   refresh();
 })();
 
-document.documentElement.dataset.tizbinBuild = "10";
+document.documentElement.dataset.tizbinBuild = "11";
 })();
