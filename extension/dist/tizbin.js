@@ -1,4 +1,4 @@
-/* Tizbin 0.2.10, build 11 */
+/* Tizbin 0.2.11, build 12 */
 (() => {
 if (document.documentElement.dataset.tizbinBuild) return;
 const style = document.createElement("style");
@@ -351,7 +351,7 @@ document.documentElement.append(style);
             if (weekday !== 4 && weekday !== 5) remaining++;
           }
         }
-        return `${weekdays[target].slice(0, 3)}(${remaining})`;
+        return `${weekdays[target].slice(0, 3)}(${typeof remaining === "number" ? `${remaining} Days` : remaining})`;
       };
       const text = `Front: ${short(value.front.freeze)}, ${short(value.front.release)} - Core: ${short(value.core.freeze)}, ${short(value.core.release)}`;
       if (summary.textContent !== text) summary.textContent = text;
@@ -1324,5 +1324,5 @@ document.documentElement.append(style);
   refresh();
 })();
 
-document.documentElement.dataset.tizbinBuild = "11";
+document.documentElement.dataset.tizbinBuild = "12";
 })();

@@ -344,7 +344,7 @@
             if (weekday !== 4 && weekday !== 5) remaining++;
           }
         }
-        return `${weekdays[target].slice(0, 3)}(${remaining})`;
+        return `${weekdays[target].slice(0, 3)}(${typeof remaining === "number" ? `${remaining} Days` : remaining})`;
       };
       const text = `Front: ${short(value.front.freeze)}, ${short(value.front.release)} - Core: ${short(value.core.freeze)}, ${short(value.core.release)}`;
       if (summary.textContent !== text) summary.textContent = text;
