@@ -11,7 +11,7 @@
     "default_title": "Tizbin ⚡️",
     "default_popup": "popup.html"
   },
-  "version": "0.2.7",
+  "version": "0.2.13",
   "content_scripts": [
     {
       "matches": [

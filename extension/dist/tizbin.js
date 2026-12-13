@@ -1,4 +1,4 @@
-/* Tizbin 0.2.12, build 13 */
+/* Tizbin 0.2.13, build 14 */
 (() => {
 if (document.documentElement.dataset.tizbinBuild) return;
 const style = document.createElement("style");
@@ -1336,5 +1336,5 @@ document.documentElement.append(style);
   refresh();
 })();
 
-document.documentElement.dataset.tizbinBuild = "13";
+document.documentElement.dataset.tizbinBuild = "14";
 })();

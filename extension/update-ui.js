@@ -15,6 +15,7 @@ self.createTizbinUpdater = (root, { popup = false, runningBuild = 0, warning = "
     small { color: #62666c; } .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     button { font: 600 13px system-ui,sans-serif; border: 1px solid #dadce0; border-radius: 8px; padding: 8px 12px; background: #f1f3f4; color: #202124; cursor: pointer; }
     button.primary { background: #0969da; border-color: #0969da; color: white; }
+    button.open-board { width: 100%; }
     button:disabled { opacity: .6; cursor: wait; } button:focus-visible { outline: 2px solid #0969da; outline-offset: 2px; }
     .error { color: #b42318; } [hidden] { display: none !important; }
     @media(prefers-color-scheme:dark) { section { background: #242424; color: #f2f2f2; border-color: #3e3e42; } small { color: #b8b8bc; } button { background: #333; color: #f2f2f2; border-color: #555; } .error { color: #ffb4ab; } }
@@ -36,6 +37,10 @@ self.createTizbinUpdater = (root, { popup = false, runningBuild = 0, warning = "
       busy = true;
       section.querySelectorAll("button").forEach(b => { b.disabled = true; });
       try {
+        if (type === "open-board") {
+          await chrome.tabs.create({ url: "https://jira-it.snappfood.ir/secure/RapidBoard.jspa?rapidView=471", active: true });
+          return;
+        }
         const response = await send(type, extra);
         render(type === "reload" ? await send("info") : response);
       }
@@ -43,6 +48,7 @@ self.createTizbinUpdater = (root, { popup = false, runningBuild = 0, warning = "
       finally { busy = false; section.querySelectorAll("button").forEach(b => { b.disabled = false; }); }
     });
     parent.append(button);
+    return button;
   }
   function render(info) {
     if (!Number.isSafeInteger(info?.active?.build) || typeof info.active.version !== "string") {
@@ -66,6 +72,7 @@ self.createTizbinUpdater = (root, { popup = false, runningBuild = 0, warning = "
       else if (!info.pending && !info.status.shellRequired) text("p", "You’re up to date.");
     }
     const actions = document.createElement("div"); actions.className = "actions"; section.append(actions);
+    if (popup) action(actions, "Open Jira board", "open-board", {}, true).className = "primary open-board";
     if (offer) {
       action(actions, "Update", "approve", { build: info.pending.build }, true);
       action(actions, "Later", "later", { build: info.pending.build });
