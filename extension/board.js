@@ -306,6 +306,12 @@
     const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel";
     footer.append(cancel, reload, save); editor.append(footer); form.append(status);
     document.body.append(form);
+    const sizeObserver = typeof ResizeObserver === "function" ? new ResizeObserver(() => {
+      const rect = form.getBoundingClientRect();
+      document.documentElement.style.setProperty("--tizbin-schedule-width", `${Math.ceil(rect.width)}px`);
+      document.documentElement.style.setProperty("--tizbin-schedule-height", `${Math.ceil(rect.height)}px`);
+    }) : null;
+    sizeObserver?.observe(form);
     function report(message, error = false) {
       if (destroyed) return;
       if (status.textContent !== message) status.textContent = message;
@@ -431,7 +437,13 @@
         renderSummary(base ?? defaults);
         if (!dirty && !busy && Date.now() >= nextRead) void load();
       },
-      remove() { destroyed = true; controller?.abort(); form.remove(); }
+      remove() {
+        destroyed = true; controller?.abort(); sizeObserver?.disconnect(); form.remove();
+        if (sizeObserver) {
+          document.documentElement.style.removeProperty("--tizbin-schedule-width");
+          document.documentElement.style.removeProperty("--tizbin-schedule-height");
+        }
+      }
     };
   }
 
