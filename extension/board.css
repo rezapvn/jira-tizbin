@@ -894,3 +894,7 @@ body:has(#tizbin-schedule) #jira-flow-controls { max-width: calc(100vw - var(--t
   padding: 0;
   justify-content: center;
 }
+
+
+/* Swimlane DOM updates are anchored explicitly to the visible parent issue. */
+.jira-flow-clean #ghx-pool { overflow-anchor: none; }

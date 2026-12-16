@@ -1,4 +1,4 @@
 {
-  "payload": "{\"build\":14,\"version\":\"0.2.13\",\"minShell\":3,\"file\":\"releases/tizbin-14.js\",\"sha256\":\"c7c70469a480c1b39aa1e3194452831fe7619cbb765ca51d80bed249f0e7f4ea\"}",
-  "signature": "xcgENyHG4sjyugxAeizl2Z3OdMdzza8BoEmkAUBwu9MtaldSArEDgPgqCvjRSdBERbVZid2oOHqhT/s/UC75Lw=="
+  "payload": "{\"build\":15,\"version\":\"0.2.14\",\"minShell\":3,\"file\":\"releases/tizbin-15.js\",\"sha256\":\"a95ea6ae602d947c3e04570d6f58f501b49301aa56eb6c75581f4077cb34799b\"}",
+  "signature": "1MiEAmwuoB8jVqNtQ1jbXp6hscFECt+naoRxe6UtjMxtSZAvtnwwf8pxpwgefjWcRP+vm6viNIRcvybr5otglg=="
 }

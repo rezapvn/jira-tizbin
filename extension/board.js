@@ -595,10 +595,10 @@
     };
   }
 
-  function isTargetBoard() {
+  function isTargetBoard(requirePool = true) {
     const { pathname, searchParams } = new URL(location.href);
     return pathname === "/secure/RapidBoard.jspa" && searchParams.get("rapidView") === "471" &&
-      Boolean(document.getElementById("ghx-pool-wrapper"));
+      (!requirePool || Boolean(document.getElementById("ghx-pool-wrapper")));
   }
 
   function ageLabels(visits, now) {
@@ -874,7 +874,108 @@
     return [overdue ? 0 : 1, target];
   }
 
+  function createBoardScrollGuard(isActive) {
+    let cached = null, pending = null, epoch = 0, pointerHeld = false, dragging = false, restoring = false, userUntil = 0;
+    const interactionActive = () => pointerHeld || dragging || Boolean(document.querySelector(".ghx-drag-in-progress"));
+    const laneKey = lane => lane.querySelector(":scope > .ghx-swimlane-header[data-issue-key]")?.dataset.issueKey || lane.dataset.id || "__other__";
+    const resolve = item => item.node.isConnected ? item.node : item.id ? document.getElementById(item.id) : null;
+    function capture() {
+      if (!isActive()) return null;
+      const pool = document.getElementById("ghx-pool");
+      if (!pool) return null;
+      const scrolls = [], seen = new Set();
+      for (let node = pool.parentElement; node; node = node.parentElement) {
+        if (node === document.scrollingElement || node.scrollHeight > node.clientHeight || node.scrollWidth > node.clientWidth) {
+          scrolls.push({ node, id: node.id, top: node.scrollTop, left: node.scrollLeft, vertical: node.scrollHeight > node.clientHeight }); seen.add(node);
+        }
+      }
+      const root = document.scrollingElement;
+      if (root && !seen.has(root)) scrolls.push({ node: root, id: root.id, top: root.scrollTop, left: root.scrollLeft, vertical: true });
+      const vertical = scrolls.find(item => item.vertical);
+      const viewport = vertical?.node === root || !vertical ? { top: 0, bottom: innerHeight } : vertical.node.getBoundingClientRect();
+      const top = Math.max(0, viewport.top) + 42, bottom = Math.min(innerHeight, viewport.bottom);
+      const lane = Array.from(pool.querySelectorAll(":scope > .ghx-swimlane")).find(item => {
+        const rect = item.getBoundingClientRect(); return rect.bottom > top && rect.top < bottom;
+      });
+      return { scrolls, vertical, anchor: lane ? { key: laneKey(lane), top: lane.getBoundingClientRect().top } : null };
+    }
+    function move(node, left, top) {
+      if (Math.abs(node.scrollLeft - left) < .5 && Math.abs(node.scrollTop - top) < .5) return;
+      if (node.scrollTo) node.scrollTo({ left, top, behavior: "instant" });
+      else { node.scrollLeft = left; node.scrollTop = top; }
+    }
+    function restore(snapshot) {
+      if (!snapshot || !isActive() || interactionActive() || Date.now() < userUntil) return;
+      restoring = true;
+      try {
+        for (const item of snapshot.scrolls) {
+          const node = resolve(item); if (node) move(node, item.left, item.top);
+        }
+        if (snapshot.anchor && snapshot.vertical) {
+          const pool = document.getElementById("ghx-pool");
+          const lane = Array.from(pool?.querySelectorAll(":scope > .ghx-swimlane") ?? []).find(item => laneKey(item) === snapshot.anchor.key);
+          const node = resolve(snapshot.vertical);
+          if (lane && node) move(node, node.scrollLeft, node.scrollTop + lane.getBoundingClientRect().top - snapshot.anchor.top);
+        }
+      } finally { restoring = false; }
+    }
+    function userIntent(scrolling = false) {
+      epoch++; pending = null;
+      if (scrolling) userUntil = Date.now() + 250;
+      cached = capture();
+      const token = epoch;
+      requestAnimationFrame(() => { if (epoch === token) cached = capture(); });
+    }
+    window.addEventListener("wheel", () => userIntent(true), { capture: true, passive: true });
+    window.addEventListener("touchmove", () => userIntent(true), { capture: true, passive: true });
+    window.addEventListener("pointerdown", () => { pointerHeld = true; userIntent(); }, { capture: true, passive: true });
+    window.addEventListener("pointerup", () => { pointerHeld = false; userIntent(); }, { capture: true, passive: true });
+    window.addEventListener("pointercancel", () => { pointerHeld = false; userIntent(); }, { capture: true, passive: true });
+    window.addEventListener("dragstart", () => { dragging = true; userIntent(); }, true);
+    window.addEventListener("dragend", () => { dragging = false; pointerHeld = false; userIntent(); }, true);
+    window.addEventListener("keydown", event => {
+      if (event.target?.matches?.("input, textarea, select, [contenteditable=true]")) return;
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) userIntent(true);
+    }, true);
+    for (const event of ["hashchange", "popstate"]) window.addEventListener(event, () => { epoch++; pending = cached = null; });
+    window.addEventListener("scroll", () => {
+      if (!pending && !restoring) cached = capture();
+    }, { capture: true, passive: true });
+    return {
+      isDragging: interactionActive,
+      changed(records) {
+        if (!isActive() || interactionActive() || Date.now() < userUntil) return;
+        const boardChanged = records.some(record => record.target.id === "ghx-pool" || record.target.closest?.("#ghx-pool") ||
+          [...(record.addedNodes ?? []), ...(record.removedNodes ?? [])].some(node => node.id === "ghx-pool" || node.matches?.(".ghx-swimlane") || node.querySelector?.("#ghx-pool, .ghx-swimlane")));
+        if (boardChanged && !pending) pending = cached;
+      },
+      begin() {
+        if (!isActive()) { pending = cached = null; epoch++; return null; }
+        const snapshot = pending ?? capture(); pending = null;
+        return { snapshot, token: epoch };
+      },
+      end(state) {
+        if (!isActive()) { pending = cached = null; return; }
+        if (state?.token === epoch && state.snapshot?.anchor &&
+            !document.getElementById("ghx-pool")?.querySelectorAll(":scope > .ghx-swimlane").length) {
+          // Jira may remove the entire pool briefly before inserting its replacement.
+          pending = cached = state.snapshot;
+          return;
+        }
+        if (state?.token === epoch) restore(state.snapshot);
+        cached = capture();
+        if (state) requestAnimationFrame(() => {
+          if (state.token !== epoch || !isActive()) return;
+          restore(state.snapshot); cached = capture();
+        });
+      }
+    };
+  }
+
+  const boardScroll = createBoardScrollGuard(() => enabled && isTargetBoard(false));
+
   function sortSwimlanes(active, now) {
+    if (active && boardScroll.isDragging()) return;
     const pool = document.getElementById("ghx-pool");
     if (!pool) return;
     const lanes = Array.from(pool.querySelectorAll(":scope > .ghx-swimlane"));
@@ -893,10 +994,13 @@
       const rankB = laneUrgency(headerB, requests.get(headerB?.dataset.issueKey), now);
       return rankA[0] - rankB[0] || rankA[1] - rankB[1] || original;
     });
+    const current = [...lanes];
     for (let index = 0; index < ordered.length; index++) {
-      if (lanes[index] === ordered[index]) continue;
-      const current = Array.from(pool.querySelectorAll(":scope > .ghx-swimlane"));
-      if (current[index] !== ordered[index]) pool.insertBefore(ordered[index], current[index]);
+      const lane = ordered[index];
+      if (current[index] === lane) continue;
+      pool.insertBefore(lane, current[index]);
+      current.splice(current.indexOf(lane), 1);
+      current.splice(index, 0, lane);
     }
   }
 
@@ -1211,6 +1315,12 @@
   }
 
   function refresh() {
+    const scrollState = boardScroll.begin();
+    try { refreshBoard(); }
+    finally { boardScroll.end(scrollState); }
+  }
+
+  function refreshBoard() {
     const onBoard = isTargetBoard();
     const active = onBoard && enabled;
     showBoardControls(onBoard, active);
@@ -1303,6 +1413,7 @@
   }
 
   new MutationObserver(records => {
+    boardScroll.changed(records);
     if (records.some(record => record.attributeName !== "class" ||
         record.target.matches(".ghx-swimlane-header[data-issue-key]"))) scheduleRefresh();
   }).observe(document.body, {
